@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<!--
+  美团生活 · 详情页（三级，URL 传参 id）
+  姓名：卜宁   学号：24001010202   日期：2026-11-30
+-->
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>商家详情 · 美团生活</title>
+  <link rel="stylesheet" href="./css/buning.css">
+</head>
+<body>
+  <header class="bn-header"><div class="bn-wrap bn-header-inner"></div></header>
+  <nav class="bn-cates"><div class="bn-wrap bn-cates-inner" id="bnCateNav"></div></nav>
+
+  <main class="bn-wrap">
+    <div class="bn-detail">
+      <!-- 左：商家主体 -->
+      <section class="bn-panel" id="bnDetail">
+        <p class="bn-empty">加载中…</p>
+      </section>
+
+      <!-- 右：简介 + 相关推荐 -->
+      <aside>
+        <div class="bn-panel" id="bnSide">
+          <h3 style="font-size:17px;margin-bottom:12px;">商家信息</h3>
+          <ul class="bn-info-list" id="bnInfoList"></ul>
+        </div>
+        <div class="bn-panel" style="margin-top:16px;">
+          <h3 style="font-size:17px;margin-bottom:12px;">相关推荐</h3>
+          <div id="bnRelated"></div>
+        </div>
+      </aside>
+    </div>
+
+    <!-- 评论 + 发表 -->
+    <section class="bn-sec">
+      <div class="bn-sec-head"><h3>用户评价</h3><span id="bnCmtCount"></span></div>
+      <div class="bn-panel">
+        <div style="display:flex;gap:10px;margin-bottom:10px;">
+          <input id="bnCmtInput" type="text" placeholder="说点什么（需登录后发表）"
+                 style="flex:1;height:42px;padding:0 14px;border:1px solid var(--bn-line);border-radius:21px;background:#fbfbfc;">
+          <button class="bn-btn" id="bnCmtBtn" style="height:42px;line-height:42px;padding:0 22px;">发表</button>
+        </div>
+        <div id="bnComments"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="bn-footer">
+    <div class="bn-wrap bn-footer-inner">
+      <div>美团生活（课程作业演示站）· 卜宁 · 24001010202</div>
+      <div class="bn-footer-links">
+        <a href="index.html">首页</a><a href="list.html">全部商家</a>
+        <a href="about.html">关于本站</a><a href="admin/index.html">后台管理</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="./js/buning_common.js"></script>
+  <script src="./js/buning_detail.js"></script>
+</body>
+</html>

@@ -1,0 +1,115 @@
+/**
+ * 详情页脚本：URL 传参取 id → 调详情接口 → 渲染正文/评论/相关推荐
+ * 姓名：卜宁   学号：24001010202   日期：2026-11-30
+ */
+(function () {
+  'use strict';
+  var B = window.BUNING;
+  B.header('');
+
+  var shopId = Number(B.q('id')) || 0;
+  if (!shopId) {
+    document.getElementById('bnDetail').innerHTML = '<p class="bn-empty">缺少商家 id，请从列表页进入</p>';
+  }
+
+  /* ---------- 分类导航 ---------- */
+  B.api('/api/buning/category/list').then(function (list) {
+    document.getElementById('bnCateNav').innerHTML = '<a class="bn-cate-item" href="index.html">首页</a>' +
+      list.map(function (c) {
+        return '<a class="bn-cate-item" href="list.html?categoryId=' + c.id + '">' +
+          '<img src="./images/' + c.icon + '" alt="' + c.name + '">' + c.name + '</a>';
+      }).join('');
+  });
+
+  /* ---------- 详情 ---------- */
+  B.api('/api/buning/shop/detail?id=' + shopId).then(function (data) {
+    var s = data.shop;
+    document.title = s.title + ' · 美团生活';
+
+    var gallery = (s.images || s.cover).split(',').filter(Boolean).slice(0, 3);
+    document.getElementById('bnDetail').innerHTML =
+      '<h1>' + s.title + '</h1>' +
+      '<div class="bn-card-meta" style="font-size:14px;">' +
+      '  <span class="bn-star">★ ' + s.rating + '</span>' +
+      '  <span>月售 ' + s.sales + '</span>' +
+      '  <span class="bn-price">' + B.price(s.price) + '/人</span>' +
+      '  <span>营业 ' + s.open_time + '</span>' +
+      '</div>' +
+      '<div class="bn-detail-tags">' +
+      B.tags(s.tags).map(function (t) { return '<span class="bn-tag">' + t + '</span>'; }).join('') +
+      '</div>' +
+      '<div class="bn-detail-gallery">' +
+      gallery.map(function (g) { return '<img src="' + B.img(g) + '" alt="' + s.title + '">'; }).join('') +
+      '</div>' +
+      '<div class="bn-detail-content"><p>' + (s.content || s.intro || '') + '</p></div>' +
+      '<div style="margin-top:18px;display:flex;gap:10px;">' +
+      '  <button class="bn-btn" id="bnFavBtn">收藏这家店</button>' +
+      '  <a class="bn-btn-ghost" href="list.html?categoryId=' + s.category_id + '">看看同类 →</a>' +
+      '</div>';
+
+    document.getElementById('bnInfoList').innerHTML =
+      '<li><b>分类</b><span>' + (s.categoryName || '-') + '</span></li>' +
+      '<li><b>地址</b><span>' + (s.address || '-') + '</span></li>' +
+      '<li><b>电话</b><span>' + (s.phone || '-') + '</span></li>' +
+      '<li><b>营业时间</b><span>' + (s.open_time || '-') + '</span></li>' +
+      '<li><b>人均</b><span>' + B.price(s.price) + '</span></li>';
+
+    document.getElementById('bnRelated').innerHTML = (data.related || []).map(function (r) {
+      return '<a href="detail.html?id=' + r.id + '" style="display:flex;gap:10px;padding:8px 0;border-bottom:1px dashed var(--bn-line);">' +
+        '<img src="' + B.img(r.cover) + '" alt="' + r.title + '" style="width:72px;height:56px;object-fit:cover;border-radius:6px;">' +
+        '<div><div style="font-size:14px;font-weight:700;">' + r.title + '</div>' +
+        '<div style="font-size:12px;color:var(--bn-gray);">★ ' + r.rating + ' · ' + B.price(r.price) + '/人</div></div></a>';
+    }).join('') || '<p style="color:var(--bn-gray);font-size:13px;">暂无相关推荐</p>';
+
+    /* 收藏按钮（登录后可用） */
+    var favBtn = document.getElementById('bnFavBtn');
+    favBtn.addEventListener('click', function () {
+      if (!B.token()) {
+        B.toast('请先登录');
+        setTimeout(function () { location.href = 'login.html?from=' + encodeURIComponent(location.pathname + location.search); }, 700);
+        return;
+      }
+      B.api('/api/buning/favorite/toggle', { method: 'POST', body: { shopId: shopId } })
+        .then(function (d) { B.toast(d.favorite ? '已收藏' : '已取消收藏'); });
+    });
+
+    renderComments(data.comments || []);
+  }).catch(function () {
+    document.getElementById('bnDetail').innerHTML = '<p class="bn-empty">商家不存在或加载失败</p>';
+  });
+
+  /* ---------- 评论 ---------- */
+  function renderComments(list) {
+    document.getElementById('bnCmtCount').textContent = '共 ' + list.length + ' 条';
+    var box = document.getElementById('bnComments');
+    if (!list.length) { box.innerHTML = '<p class="bn-empty">还没有评价，来做第一个</p>'; return; }
+    box.innerHTML = list.map(function (c) {
+      return '<div class="bn-comment">' +
+        '<div class="bn-comment-head">' +
+        '  <img src="./images/avatar-default.png" alt="头像">' +
+        '  <span>' + (c.nickname || '匿名用户') + '</span>' +
+        '  <span class="bn-star">★ ' + c.score + '</span>' +
+        '  <span class="bn-comment-time">' + (c.created_at || '') + '</span>' +
+        '</div>' +
+        '<div class="bn-comment-body">' + c.content + '</div></div>';
+    }).join('');
+  }
+
+  document.getElementById('bnCmtBtn').addEventListener('click', function () {
+    var input = document.getElementById('bnCmtInput');
+    var text = (input.value || '').trim();
+    if (!B.token()) {
+      B.toast('请先登录后发表评价');
+      setTimeout(function () { location.href = 'login.html'; }, 700);
+      return;
+    }
+    if (!text) { B.toast('请先写点内容'); return; }
+    B.api('/api/buning/comment/add', { method: 'POST', body: { shopId: shopId, content: text, score: 5 } })
+      .then(function () {
+        B.toast('发表成功');
+        input.value = '';
+        return B.api('/api/buning/comment/list?shopId=' + shopId);
+      })
+      .then(renderComments);
+  });
+})();

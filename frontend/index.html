@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<!--
+  美团生活 · 首页
+  姓名：卜宁   学号：24001010202   日期：2026-11-30
+  说明：原生 HTML + CSS + JavaScript，资源全部本地，无任何 CDN
+-->
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>美团生活 · 大连本地吃喝玩乐</title>
+  <link rel="stylesheet" href="./css/buning.css">
+</head>
+<body>
+
+  <!-- 页头（内容由 buning_common.js 渲染，保证各页一致） -->
+  <header class="bn-header">
+    <div class="bn-wrap bn-header-inner"></div>
+  </header>
+
+  <!-- 分类导航条 -->
+  <nav class="bn-cates">
+    <div class="bn-wrap bn-cates-inner" id="bnCateNav"></div>
+  </nav>
+
+  <main class="bn-wrap">
+
+    <!-- 轮播 + canvas 粒子背景 -->
+    <section class="bn-banner">
+      <div class="bn-banner-view" id="bnBannerView">
+        <canvas id="bnParticles" style="position:absolute;inset:0;width:100%;height:100%;z-index:1;pointer-events:none;"></canvas>
+        <div class="bn-banner-dots" id="bnBannerDots" style="z-index:3;"></div>
+      </div>
+    </section>
+
+    <!-- 分类九宫格 -->
+    <section class="bn-sec">
+      <div class="bn-sec-head">
+        <h3>全部分类</h3><span>8 个分类 · 共 <em id="bnShopCount">0</em> 家商家</span>
+      </div>
+      <div class="bn-grid-cate" id="bnCateGrid"></div>
+    </section>
+
+    <!-- 热门推荐 -->
+    <section class="bn-sec">
+      <div class="bn-sec-head">
+        <h3>热门推荐</h3><span>按评分与月售综合排序</span>
+        <a class="bn-more" href="list.html">查看全部 →</a>
+      </div>
+      <div class="bn-cards" id="bnHotCards"></div>
+    </section>
+
+    <!-- AI 智能推荐（LLM 调用入口） -->
+    <section class="bn-sec">
+      <div class="bn-sec-head">
+        <h3>AI 帮你选</h3><span>说说你的口味和预算，帮你挑店</span>
+      </div>
+      <div class="bn-panel">
+        <div style="display:flex;gap:10px;">
+          <input id="bnAiInput" type="text" placeholder="例如：两个人、人均 100 以内、能吃辣、想吃烤肉"
+                 style="flex:1;height:44px;padding:0 16px;border:1px solid var(--bn-line);border-radius:22px;background:#fbfbfc;">
+          <button class="bn-btn" id="bnAiBtn" style="height:44px;line-height:44px;padding:0 26px;">帮我推荐</button>
+        </div>
+        <div id="bnAiAnswer" style="margin-top:14px;font-size:14px;color:#333;line-height:1.8;"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="bn-footer">
+    <div class="bn-wrap bn-footer-inner">
+      <div>美团生活（课程作业演示站）· 卜宁 · 24001010202</div>
+      <div class="bn-footer-links">
+        <a href="index.html">首页</a>
+        <a href="list.html">全部商家</a>
+        <a href="about.html">关于本站</a>
+        <a href="admin/index.html">后台管理</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="./js/buning_common.js"></script>
+  <script src="./js/buning_index.js"></script>
+</body>
+</html>
