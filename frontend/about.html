@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<!--
+  美团生活 · 关于本站
+  姓名：卜宁   学号：24001010202   日期：2026-11-30
+-->
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>关于本站 · 美团生活</title>
+  <link rel="stylesheet" href="./css/buning.css">
+</head>
+<body>
+  <header class="bn-header"><div class="bn-wrap bn-header-inner"></div></header>
+
+  <main class="bn-wrap">
+    <section class="bn-sec">
+      <div class="bn-sec-head"><h3>关于本站</h3><span>《高级网页设计I》三级项目 · 课程作业演示站</span></div>
+      <div class="bn-panel">
+        <p style="line-height:2;color:#333;">
+          本站是「美团生活」的课程作业实现，PC 端，选题为美团。<br>
+          所有页面使用原生 HTML5 + CSS3 + 原生 JavaScript 编写，未使用任何前端框架；
+          图片、图标、字体全部存放在项目本地，不引用任何 CDN 资源。<br>
+          后端为 Node.js + Express + MySQL（路径 A），提供统一格式的 JSON 接口，前端通过 fetch 异步取数渲染。
+        </p>
+      </div>
+    </section>
+
+    <section class="bn-sec">
+      <div class="bn-sec-head"><h3>技术与功能清单</h3></div>
+      <div class="bn-panel">
+        <ul class="bn-info-list">
+          <li><b>页面</b><span>首页、列表页、详情页、搜索结果页、登录页、注册页、个人中心、关于页（8 页）+ 后台 4 页</span></li>
+          <li><b>布局</b><span>Flex / Grid 双布局，1180px 定宽 PC 版式</span></li>
+          <li><b>JS 效果</b><span>轮播图、分类筛选、关键词搜索过滤、滚动监听返回顶部、localStorage 登录态与搜索历史、表单校验（6 项）</span></li>
+          <li><b>动画</b><span>canvas 首页粒子、卡片 hover transition、轮播指示点 animation（3 处）</span></li>
+          <li><b>接口</b><span>20 个：轮播/分类/列表/详情/搜索/评论/登录/注册/我的/收藏/后台 CRUD/仪表盘统计/AI 推荐</span></li>
+          <li><b>数据</b><span>MySQL 6 张表：分类、商家、用户、评论、收藏、轮播</span></li>
+          <li><b>AI</b><span>首页「AI 帮你选」调用大模型做商家推荐，key 只放后端 .env</span></li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="bn-sec">
+      <div class="bn-sec-head"><h3>常见问题</h3></div>
+      <div class="bn-panel">
+        <ul class="bn-info-list">
+          <li><b>项目跑不起来</b><span>先在 backend 目录执行 <code>node server.js</code>，再访问 http://localhost:8330/index.html</span></li>
+          <li><b>没有数据</b><span>确认 MySQL 已建库 <code>buning_meituan</code> 并执行过 sql 下的建表与测试数据脚本</span></li>
+          <li><b>后台进不去</b><span>用管理员账号 buning / 123456 登录；普通账号只能看前台</span></li>
+        </ul>
+      </div>
+    </section>
+  </main>
+
+  <footer class="bn-footer">
+    <div class="bn-wrap bn-footer-inner">
+      <div>美团生活（课程作业演示站）· 卜宁 · 24001010202</div>
+      <div class="bn-footer-links">
+        <a href="index.html">首页</a><a href="list.html">全部商家</a>
+        <a href="about.html">关于本站</a><a href="admin/index.html">后台管理</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="./js/buning_common.js"></script>
+  <script>window.BUNING.header(''); window.BUNING.initTop();</script>
+</body>
+</html>

@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<!--
+  美团生活 · 注册页
+  姓名：卜宁   学号：24001010202   日期：2026-11-30
+-->
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>注册 · 美团生活</title>
+  <link rel="stylesheet" href="./css/buning.css">
+</head>
+<body>
+  <header class="bn-header"><div class="bn-wrap bn-header-inner"></div></header>
+
+  <main class="bn-form-page">
+    <form class="bn-form-card" id="bnRegForm" novalidate>
+      <h2>注册</h2>
+      <p class="bn-sub">一分钟注册，开始收藏喜欢的店</p>
+
+      <div class="bn-field" id="bnFieldUser">
+        <label>用户名</label>
+        <input type="text" id="bnUsername" placeholder="字母开头，4-20 位字母/数字/下划线">
+        <div class="bn-err">用户名格式不正确（字母开头，4-20 位）</div>
+      </div>
+
+      <div class="bn-field" id="bnFieldPwd">
+        <label>密码</label>
+        <input type="password" id="bnPassword" placeholder="至少 6 位">
+        <div class="bn-err">密码至少 6 位</div>
+      </div>
+
+      <div class="bn-field" id="bnFieldPwd2">
+        <label>确认密码</label>
+        <input type="password" id="bnPassword2" placeholder="再输一次">
+        <div class="bn-err">两次输入的密码不一致</div>
+      </div>
+
+      <div class="bn-field" id="bnFieldNick">
+        <label>昵称（选填）</label>
+        <input type="text" id="bnNickname" placeholder="不填就用用户名">
+      </div>
+
+      <div class="bn-field" id="bnFieldPhone">
+        <label>手机号（选填）</label>
+        <input type="text" id="bnPhone" placeholder="11 位手机号">
+        <div class="bn-err">手机号格式不正确</div>
+      </div>
+
+      <button class="bn-btn" type="submit" id="bnSubmit">注 册</button>
+      <p class="bn-form-tip">已有账号？<a href="login.html">去登录</a></p>
+    </form>
+  </main>
+
+  <script src="./js/buning_common.js"></script>
+  <script>window.BUNING_MODE = 'register';</script>
+  <script src="./js/buning_auth.js"></script>
+</body>
+</html>
