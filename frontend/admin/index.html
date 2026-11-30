@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<!--
+  美团生活 · 后台首页（仪表盘）
+  姓名：卜宁   学号：24001010202   日期：2026-11-30
+  说明：图表数据全部来自 /api/admin/buning/stat/overview，不写死
+-->
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>后台仪表盘 · 美团生活</title>
+  <link rel="stylesheet" href="../css/buning.css">
+  <link rel="stylesheet" href="../css/buning_admin.css">
+</head>
+<body class="bn-admin-body">
+  <div class="bn-admin-top">
+    <span class="bn-admin-title">美团生活 · 后台管理</span>
+    <div class="bn-admin-user">
+      <span id="bnAdminUser"></span>
+      <a href="../index.html" target="_blank">前台首页</a>
+      <a href="javascript:;" id="bnAdminLogout">退出</a>
+    </div>
+  </div>
+
+  <div class="bn-admin-layout">
+    <aside class="bn-admin-side">
+      <a href="index.html" class="is-on">仪表盘</a>
+      <a href="manage.html?type=shop">商家管理</a>
+      <a href="manage.html?type=category">分类管理</a>
+      <a href="manage.html?type=user">用户管理</a>
+    </aside>
+
+    <main class="bn-admin-main">
+      <div class="bn-stat-row" id="bnStatRow"></div>
+
+      <div class="bn-chart-row">
+        <div class="bn-card-box">
+          <h3>各分类商家数量</h3>
+          <div class="bn-chart" id="bnChartCate"></div>
+        </div>
+        <div class="bn-card-box">
+          <h3>近 7 天评价数量</h3>
+          <div class="bn-chart" id="bnChartWeek"></div>
+        </div>
+      </div>
+
+      <div class="bn-card-box" style="margin-top:16px;">
+        <h3>月售 Top 5 商家</h3>
+        <table class="bn-table">
+          <thead><tr><th style="width:70px;">排名</th><th>商家</th><th style="width:140px;">月售</th></tr></thead>
+          <tbody id="bnTopBody"></tbody>
+        </table>
+      </div>
+    </main>
+  </div>
+
+  <script src="../js/vendor/echarts.min.js"></script>
+  <script src="../js/buning_common.js"></script>
+  <script src="../js/buning_admin_common.js"></script>
+  <script src="../js/buning_admin_index.js"></script>
+</body>
+</html>

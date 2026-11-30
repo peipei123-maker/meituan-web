@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<!--
+  美团生活 · 后台管理（商家 / 分类 / 用户，三实体 CRUD）
+  姓名：卜宁   学号：24001010202   日期：2026-11-30
+  说明：?type=shop|category|user 切换实体；搜索、分页、新增、编辑、删除齐备
+-->
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>后台管理 · 美团生活</title>
+  <link rel="stylesheet" href="../css/buning.css">
+  <link rel="stylesheet" href="../css/buning_admin.css">
+</head>
+<body class="bn-admin-body">
+  <div class="bn-admin-top">
+    <span class="bn-admin-title">美团生活 · 后台管理</span>
+    <div class="bn-admin-user">
+      <span id="bnAdminUser"></span>
+      <a href="../index.html" target="_blank">前台首页</a>
+      <a href="javascript:;" id="bnAdminLogout">退出</a>
+    </div>
+  </div>
+
+  <div class="bn-admin-layout">
+    <aside class="bn-admin-side">
+      <a href="index.html">仪表盘</a>
+      <a href="manage.html?type=shop" data-t="shop">商家管理</a>
+      <a href="manage.html?type=category" data-t="category">分类管理</a>
+      <a href="manage.html?type=user" data-t="user">用户管理</a>
+    </aside>
+
+    <main class="bn-admin-main">
+      <div class="bn-card-box">
+        <div class="bn-toolbar">
+          <h3 id="bnTitle" style="font-size:16px;margin:0;">商家管理</h3>
+          <span class="bn-spacer"></span>
+          <input type="text" id="bnKw" placeholder="输入关键词搜索">
+          <button class="bn-btn" id="bnSearchBtn" style="height:36px;line-height:36px;">搜索</button>
+          <button class="bn-btn" id="bnAddBtn" style="height:36px;line-height:36px;">+ 新增</button>
+        </div>
+
+        <table class="bn-table">
+          <thead id="bnThead"></thead>
+          <tbody id="bnTbody"></tbody>
+        </table>
+
+        <div class="bn-pager" id="bnPager" style="justify-content:flex-end;"></div>
+        <p style="margin-top:10px;color:#9aa0a6;font-size:12.5px;" id="bnHint"></p>
+      </div>
+    </main>
+  </div>
+
+  <!-- 编辑/新增弹窗 -->
+  <div class="bn-mask" id="bnMask">
+    <div class="bn-modal">
+      <h3 id="bnModalTitle">新增</h3>
+      <div id="bnModalBody"></div>
+      <div class="bn-modal-actions">
+        <button class="bn-btn-ghost" id="bnCancel" style="height:36px;line-height:34px;cursor:pointer;">取消</button>
+        <button class="bn-btn" id="bnSave" style="height:36px;line-height:36px;">保存</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="../js/buning_common.js"></script>
+  <script src="../js/buning_admin_common.js"></script>
+  <script src="../js/buning_manage.js"></script>
+</body>
+</html>
