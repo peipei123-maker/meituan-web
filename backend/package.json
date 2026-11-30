@@ -1,0 +1,16 @@
+{
+  "name": "buning-meituan",
+  "version": "1.0.0",
+  "private": true,
+  "description": "《高级网页设计I》三级项目 · 美团生活（PC 端）后端 · 卜宁 24001010202",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "init:db": "mysql -uroot -proot --default-character-set=utf8mb4 < sql/buning_schema.sql && mysql -uroot -proot --default-character-set=utf8mb4 < sql/buning_seed.sql"
+  },
+  "dependencies": {
+    "dotenv": "^16.4.5",
+    "express": "^4.19.2",
+    "mysql2": "^3.11.0"
+  }
+}

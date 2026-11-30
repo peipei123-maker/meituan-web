@@ -1,0 +1,14 @@
+# 依赖与敏感文件
+node_modules/
+.env
+*.log
+
+# 编辑器与系统
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# 临时文件
+_tmp_ech/
+_*.log
