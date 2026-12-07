@@ -381,3 +381,34 @@ body { padding-bottom: 96px; }
 .bn-cart-bar.is-empty:hover::after { opacity: 1; }
 .bn-cart-bar:not(.is-empty) .bn-cart-info,
 .bn-cart-bar:not(.is-empty) .bn-cart-go { cursor: pointer; }
+
+
+/* ================= 选规格弹层 ================= */
+.bn-spec-mask {
+  position: fixed; inset: 0; z-index: 90; background: rgba(0,0,0,.45);
+  display: none; align-items: flex-end; justify-content: center;
+}
+.bn-spec-mask.is-on { display: flex; }
+.bn-spec-panel { width: min(520px, 100%); background: #fff; border-radius: 18px 18px 0 0; max-height: 78vh; display: flex; flex-direction: column; }
+.bn-spec-head { display: flex; align-items: center; justify-content: space-between; padding: 18px 22px 10px; }
+.bn-spec-head h3 { font-size: 17px; margin: 0; }
+.bn-spec-head button { border: 0; background: none; font-size: 22px; color: #999; cursor: pointer; }
+.bn-spec-body { padding: 0 22px 8px; overflow-y: auto; }
+.bn-spec-group { padding: 10px 0; border-top: 1px dashed #f0f0f2; }
+.bn-spec-group h4 { font-size: 14px; margin: 0 0 10px; color: #333; }
+.bn-spec-chips { display: flex; flex-wrap: wrap; gap: 10px; }
+.bn-spec-chip {
+  height: 34px; line-height: 32px; padding: 0 16px; border-radius: 17px; font-size: 13px;
+  border: 1px solid #e6e6ea; background: #fafafb; color: #555; cursor: pointer;
+}
+.bn-spec-chip.is-on { border-color: #ff6a00; color: #ff6a00; background: #fff4ec; }
+.bn-spec-foot { display: flex; align-items: center; gap: 14px; padding: 14px 22px 18px; border-top: 1px solid #f0f0f2; }
+.bn-spec-price { color: #ff6a00; font-size: 16px; }
+.bn-spec-price b { font-size: 22px; }
+.bn-qty-box { display: flex; align-items: center; gap: 10px; margin-left: auto; }
+.bn-qty-box button { width: 28px; height: 28px; border-radius: 14px; border: 1px solid #ddd; background: #fff; color: #ff6a00; cursor: pointer; }
+.bn-cart-coupon { display: flex; align-items: center; gap: 10px; padding: 10px 22px; font-size: 13px; color: #444; border-top: 1px solid #f5f5f7; }
+.bn-cart-coupon select { height: 32px; border: 1px solid #e6e6ea; border-radius: 8px; padding: 0 8px; color: #333; max-width: 300px; }
+.bn-cart-coupon b { color: #ff6a00; margin-left: auto; }
+.bn-coupon-none { color: #aaa; }
+.bn-cart-spec { font-style: normal; color: #999; font-size: 12px; margin-left: 8px; }

@@ -99,11 +99,7 @@
     box.addEventListener('click', function (e) {
       var btn = e.target.closest('.bn-dish-btn');
       if (!btn) return;
-      var name = btn.getAttribute('data-name');
-      var price = Number(btn.getAttribute('data-price')) || 0;
-      if (window.BN_CART) window.BN_CART.add(name, price);
-      btn.textContent = '已加入 ✓';
-      setTimeout(function () { btn.textContent = '加入购物车'; }, 900);
+      if (window.BN_SPEC) window.BN_SPEC.open(btn.getAttribute('data-name'), Number(btn.getAttribute('data-price')) || 0, btn);
     });
   }
 
@@ -186,3 +182,90 @@ document.addEventListener('DOMContentLoaded', function () {
     if (btn && window.BN_MINE.isFav(window.BN_CART.shopInfo().id)) btn.textContent = '已收藏 ✓';
   }, 800);
 });
+
+
+/* ================= 选规格（数量 + 口味） ================= */
+(function () {
+  var mask = null, cur = null, qty = 1, choice = {};
+
+  function groupsFor(name) {
+    if (/奶茶|茶|咖啡|饮|冰|柠檬|甘露|仙草|冰淇淋|拿铁/.test(name)) {
+      return [
+        { key: '甜度', opts: ['标准糖', '少糖', '无糖'] },
+        { key: '温度', opts: ['冰', '常温', '热'] }
+      ];
+    }
+    if (/辣|烤|串|锅|毛肚|鸭肠|肥牛|虾滑|生蚝|茄子|韭菜/.test(name)) {
+      return [
+        { key: '辣度', opts: ['不辣', '微辣', '中辣', '特辣'] },
+        { key: '忌口', opts: ['不要香菜', '不要葱', '不要蒜', '无要求'] }
+      ];
+    }
+    if (/房|床|套餐|票|券/.test(name)) {
+      return [{ key: '规格', opts: ['标准', '升级'] }];
+    }
+    return [{ key: '份量', opts: ['标准份', '大份'] }, { key: '忌口', opts: ['不要香菜', '不要葱', '不要蒜', '无要求'] }];
+  }
+
+  function build() {
+    mask = document.createElement('div');
+    mask.className = 'bn-spec-mask';
+    mask.innerHTML = '<div class="bn-spec-panel">' +
+      '<div class="bn-spec-head"><h3 id="bnSpecName">-</h3><button id="bnSpecClose">×</button></div>' +
+      '<div class="bn-spec-body" id="bnSpecBody"></div>' +
+      '<div class="bn-spec-foot">' +
+      '  <span class="bn-spec-price">¥<b id="bnSpecPrice">0</b></span>' +
+      '  <span class="bn-qty-box"><button id="bnSpecMinus">-</button><b id="bnSpecQty">1</b><button id="bnSpecPlus">+</button></span>' +
+      '  <button class="bn-btn" id="bnSpecAdd">加入购物车</button>' +
+      '</div></div>';
+    document.body.appendChild(mask);
+
+    mask.addEventListener('click', function (e) {
+      if (e.target === mask || e.target.id === 'bnSpecClose') { close(); return; }
+      if (e.target.id === 'bnSpecMinus') { qty = Math.max(1, qty - 1); sync(); }
+      if (e.target.id === 'bnSpecPlus') { qty = Math.min(99, qty + 1); sync(); }
+      var chip = e.target.closest('.bn-spec-chip');
+      if (chip) {
+        var g = chip.getAttribute('data-group');
+        choice[g] = chip.getAttribute('data-val');
+        mask.querySelectorAll('.bn-spec-chip[data-group="' + g + '"]').forEach(function (x) {
+          x.classList.toggle('is-on', x === chip);
+        });
+      }
+      if (e.target.id === 'bnSpecAdd') {
+        var spec = Object.keys(choice).map(function (k) {
+          return choice[k] === '无要求' ? '' : choice[k];
+        }).filter(Boolean).join(' / ');
+        if (window.BN_CART) window.BN_CART.add(cur.name, cur.price, { qty: qty, spec: spec });
+        if (cur.btn) { cur.btn.textContent = '已加入 ✓'; setTimeout(function () { cur.btn.textContent = '加入购物车'; }, 900); }
+        close();
+      }
+    });
+  }
+
+  function sync() {
+    document.getElementById('bnSpecQty').textContent = qty;
+    document.getElementById('bnSpecPrice').textContent = (cur.price * qty).toFixed(2);
+  }
+
+  function open(name, price, btn) {
+    if (!mask) build();
+    cur = { name: name, price: price, btn: btn };
+    qty = 1; choice = {};
+    document.getElementById('bnSpecName').textContent = name;
+    var groups = groupsFor(name);
+    document.getElementById('bnSpecBody').innerHTML = groups.map(function (g) {
+      var first = g.opts[0];
+      choice[g.key] = first;
+      return '<div class="bn-spec-group"><h4>' + g.key + '</h4><div class="bn-spec-chips">' +
+        g.opts.map(function (o, i) {
+          return '<button class="bn-spec-chip' + (i === 0 ? ' is-on' : '') + '" data-group="' + g.key + '" data-val="' + o + '">' + o + '</button>';
+        }).join('') + '</div></div>';
+    }).join('');
+    mask.classList.add('is-on');
+    sync();
+  }
+  function close() { if (mask) mask.classList.remove('is-on'); }
+
+  window.BN_SPEC = { open: open };
+})();
