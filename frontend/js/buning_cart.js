@@ -144,19 +144,26 @@
   }
 
   function bind() {
-    if (!document.getElementById('bnCartGo')) return;
-    document.getElementById('bnCartGo').addEventListener('click', open);
-    document.getElementById('bnCartClose').addEventListener('click', close);
-    document.getElementById('bnCartMask').addEventListener('click', function (e) {
-      if (e.target.id === 'bnCartMask') close();
+    if (window.__BN_CART_BOUND) return;
+    window.__BN_CART_BOUND = true;
+    /* 用事件委托绑定在 document 上，避免元素被重绘后监听丢失 */
+    document.addEventListener('click', function (e) {
+      var t = e.target;
+      if (!t || !t.closest) return;
+      if (t.closest('#bnCartGo')) { e.preventDefault(); open(); return; }
+      var bar = t.closest('#bnCartBar');
+      if (bar && !bar.classList.contains('is-empty')) { open(); return; }
+      if (bar && bar.classList.contains('is-empty')) { open(); return; }
+      if (t.closest('#bnCartClose')) { close(); return; }
+      if (t.id === 'bnCartMask') { close(); return; }
+      var act = t.closest('#bnCartBody button[data-act]');
+      if (act) {
+        change(act.getAttribute('data-sid'), act.getAttribute('data-name'),
+               act.getAttribute('data-act') === 'plus' ? 1 : -1);
+        return;
+      }
+      if (t.closest('#bnCartSubmit')) { submit(); }
     });
-    document.getElementById('bnCartBody').addEventListener('click', function (e) {
-      var b = e.target.closest('button[data-act]');
-      if (!b) return;
-      change(b.getAttribute('data-sid'), b.getAttribute('data-name'),
-             b.getAttribute('data-act') === 'plus' ? 1 : -1);
-    });
-    document.getElementById('bnCartSubmit').addEventListener('click', submit);
   }
 
   /* ---------------- 收藏 / 浏览记录 / 卡券 ---------------- */

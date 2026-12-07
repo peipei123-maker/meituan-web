@@ -355,3 +355,29 @@ button, input, select, textarea { font-family: inherit; font-size: 14px; outline
 .bn-order-amount b { font-size: 26px; color: #ff6a00; }
 .bn-order-tip { color: #999; font-size: 12px; margin: 0 0 18px; }
 body { padding-bottom: 96px; }
+
+
+/* 空购物车：只留一个悬浮小圆钮在右下角 */
+.bn-cart-bar.is-empty {
+  left: auto; right: 28px; transform: none; width: auto; padding: 0;
+  background: transparent; box-shadow: none;
+}
+.bn-cart-bar.is-empty .bn-cart-info { display: none; }
+.bn-cart-bar.is-empty .bn-cart-go { display: none; }
+.bn-cart-bar.is-empty::before {
+  content: '🛒';
+  display: flex; align-items: center; justify-content: center;
+  width: 58px; height: 58px; border-radius: 50%;
+  background: #2b2b2f; box-shadow: 0 8px 20px rgba(0,0,0,.25);
+  font-size: 24px; cursor: pointer;
+}
+.bn-cart-bar.is-empty::after {
+  content: '购物车是空的';
+  position: absolute; right: 66px; top: 50%; transform: translateY(-50%);
+  background: rgba(43,43,47,.92); color: #fff; font-size: 12px;
+  padding: 5px 10px; border-radius: 12px; white-space: nowrap;
+  opacity: 0; transition: opacity .2s; pointer-events: none;
+}
+.bn-cart-bar.is-empty:hover::after { opacity: 1; }
+.bn-cart-bar:not(.is-empty) .bn-cart-info,
+.bn-cart-bar:not(.is-empty) .bn-cart-go { cursor: pointer; }
