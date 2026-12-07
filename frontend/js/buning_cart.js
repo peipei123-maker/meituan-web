@@ -14,6 +14,14 @@
   function write(key, val) { localStorage.setItem(key, JSON.stringify(val)); }
   function money(n) { return (Math.round(n * 100) / 100).toFixed(2); }
 
+  /* 配送费与起送价（按商家 id 稳定生成，免配送费的店 id%5==0） */
+  function shopMeta(sid) {
+    var n = Math.abs(Number(sid) || 0);
+    var fee = (n % 5 === 0) ? 0 : (2 + (n % 4));
+    var min = 20 + (n % 3) * 10;
+    return { fee: fee, min: min };
+  }
+
   function shopInfo() {
     var m = location.search.match(/[?&]id=(\d+)/);
     var sid = m ? m[1] : '0';
@@ -93,13 +101,49 @@
     showPay(total);
   }
 
-  function showPay(total) {
-    var cut = picked ? Math.min(picked.amount, total) : 0;
+  function showPay(goods) {
+    var fee = cartFee();
+    var cut = picked ? Math.min(picked.amount, goods) : 0;
+    var pay = Math.max(0, goods + fee - cut);
     var foot = document.querySelector('#bnCartMask .bn-cart-foot span');
     if (foot) {
-      foot.innerHTML = '合计 <s style="color:#bbb;margin-right:6px;">¥' + money(total) + '</s>' +
-        '实付 <b id="bnCartTotal2">¥' + money(Math.max(0, total - cut)) + '</b>';
+      foot.innerHTML = '商品 ¥' + money(goods) +
+        (fee ? ' <span class="bn-fee">+ 配送费 ¥' + money(fee) + '</span>' : ' <span class="bn-fee">免配送费</span>') +
+        (cut ? ' <span class="bn-cut">- 券 ¥' + money(cut) + '</span>' : '') +
+        '　实付 <b id="bnCartTotal2">¥' + money(pay) + '</b>';
     }
+  }
+
+
+  /* 未达起送价时置灰提交按钮，并提示还差多少 */
+  function syncSubmitState() {
+    var btn = document.getElementById('bnCartSubmit');
+    if (!btn) return;
+    var bad = belowMin();
+    btn.disabled = !!bad;
+    btn.style.opacity = bad ? .55 : 1;
+    btn.style.cursor = bad ? 'not-allowed' : 'pointer';
+    btn.textContent = bad ? ('还差 ¥' + money(bad.min - bad.sub) + ' 起送') : '提交订单';
+  }
+
+  function cartFee() {
+    var c = cart(), fee = 0;
+    Object.keys(c.groups).forEach(function (sid) {
+      if (c.groups[sid].items.length) fee += shopMeta(sid).fee;
+    });
+    return fee;
+  }
+
+  /* 返回第一个未达起送价的商家名，全部达标返回 null */
+  function belowMin() {
+    var c = cart(), bad = null;
+    Object.keys(c.groups).forEach(function (sid) {
+      var g = c.groups[sid];
+      if (!g.items.length) return;
+      var sub = g.items.reduce(function (a, it) { return a + it.price * it.qty; }, 0);
+      if (!bad && sub < shopMeta(sid).min) bad = { title: g.title, min: shopMeta(sid).min, sub: sub };
+    });
+    return bad;
   }
 
   function render() {
@@ -126,6 +170,9 @@
       var sub = g.items.reduce(function (a, it) { return a + it.price * it.qty; }, 0);
       return '<div class="bn-cart-group">' +
         '<div class="bn-cart-group-head"><b>' + g.title + '</b><span>小计 ¥' + money(sub) + '</span></div>' +
+        '<div class="bn-cart-group-meta">配送费 ' + (shopMeta(sid).fee ? '¥' + shopMeta(sid).fee : '免配送费') +
+        ' · 起送 ¥' + shopMeta(sid).min +
+        (sub < shopMeta(sid).min ? ' <em>（还差 ¥' + money(shopMeta(sid).min - sub) + ' 起送）</em>' : '') + '</div>' +
         g.items.map(function (it) {
           var spec = it.spec ? '<em class="bn-cart-spec">' + it.spec + '</em>' : '';
           return '<div class="bn-cart-item">' +
@@ -141,6 +188,7 @@
 
     picked = null;
     renderCouponRow(t.total);
+    syncSubmitState();
   }
 
   /* opts: {qty, spec} */
@@ -175,8 +223,14 @@
   function submit() {
     var c = cart(), t = totals(c);
     if (!t.count) { if (window.B) B.toast('购物车是空的'); return; }
+    var bad = belowMin();
+    if (bad) {
+      if (window.B) B.toast('「' + bad.title + '」还差 ¥' + money(bad.min - bad.sub) + ' 才到起送价 ¥' + bad.min);
+      return;
+    }
+    var fee = cartFee();
     var cut = picked ? Math.min(picked.amount, t.total) : 0;
-    var pay = Math.max(0, t.total - cut);
+    var pay = Math.max(0, t.total + fee - cut);
     var orders = read(ORDER_KEY, []);
     var no = 'BN' + Date.now();
     var shops = Object.keys(c.groups).map(function (sid) {
@@ -185,7 +239,7 @@
       return { shopId: Number(sid), shop: g.title, items: g.items.slice(), subtotal: sub };
     });
     orders.unshift({
-      no: no, time: new Date().toLocaleString('zh-CN'), total: t.total, discount: cut, pay: pay,
+      no: no, time: new Date().toLocaleString('zh-CN'), goods: t.total, delivery: fee, total: t.total + fee, discount: cut, pay: pay,
       coupon: picked ? (picked.name + ' 满' + picked.limit + '减' + picked.amount) : '',
       status: '待收货', shops: shops
     });
@@ -201,6 +255,7 @@
       '<h3>下单成功</h3>' +
       '<p class="bn-order-no">订单号 ' + no + '</p>' +
       '<p class="bn-order-amount">实付 <b>¥' + money(pay) + '</b></p>' +
+      '<p class="bn-order-tip">商品 ¥' + money(t.total) + (fee ? ' + 配送费 ¥' + money(fee) : '') + (cut ? ' - 券 ¥' + money(cut) : '') + '</p>' +
       (cut ? '<p class="bn-order-tip">原价 ¥' + money(t.total) + '，优惠券抵扣 ¥' + money(cut) + '</p>' : '') +
       '<p class="bn-order-tip">' + shops.length + ' 家店 · ' + t.count + ' 件商品</p>' +
       '<div style="display:flex;gap:10px;justify-content:center;">' +
