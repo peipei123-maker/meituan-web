@@ -86,10 +86,18 @@ app.get('/api/buning/shop/list', async (req, res) => {
   const page = Math.max(1, parseInt(req.query.page) || 1);
   const size = Math.min(24, Math.max(1, parseInt(req.query.size) || 8));
   const categoryId = parseInt(req.query.categoryId) || 0;
+  // 支持 categoryIds=1,2,3（业务线频道用它一次筛多个分类）
+  const categoryIds = String(req.query.categoryIds || '')
+    .split(',').map(function (x) { return parseInt(x, 10); })
+    .filter(function (x) { return !isNaN(x) && x > 0; });
   const sort = req.query.sort || 'default';       // default | price | rating | sales
   const where = [];
   const args = [];
   if (categoryId) { where.push('category_id = ?'); args.push(categoryId); }
+  else if (categoryIds.length) {
+    where.push('category_id IN (' + categoryIds.map(function () { return '?'; }).join(',') + ')');
+    categoryIds.forEach(function (x) { args.push(x); });
+  }
   if (req.query.hot === '1') where.push('is_hot = 1');
 
   let order = 'id ASC';

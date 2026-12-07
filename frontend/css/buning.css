@@ -417,3 +417,15 @@ body { padding-bottom: 96px; }
 .bn-cart-group-meta em { color: #ff6a00; font-style: normal; }
 .bn-fee { color: #888; }
 .bn-cut { color: #ff6a00; }
+
+/* 业务线导航 */
+.bn-biz {
+  display: flex; gap: 10px; margin-top: 18px; padding: 12px 16px;
+  background: #fff; border-radius: 12px; overflow-x: auto;
+}
+.bn-biz a {
+  flex: 1; min-width: 116px; display: flex; align-items: center; justify-content: center; gap: 8px;
+  height: 44px; border-radius: 22px; background: #fff6ef; color: #7a4a20; font-size: 14px; white-space: nowrap;
+}
+.bn-biz a:hover { background: #ffe9d8; color: #ff6a00; }
+.bn-biz i { font-style: normal; font-size: 17px; }

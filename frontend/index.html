@@ -26,6 +26,17 @@
   <main class="bn-wrap">
 
     <!-- 轮播 + canvas 粒子背景 -->
+
+    <!-- 业务线（外卖 / 团购 / 酒店旅行 / 闪购 / 买药 / 电影） -->
+    <nav class="bn-biz">
+      <a href="list.html?biz=takeout"><i>🛵</i>外卖</a>
+      <a href="list.html?biz=groupon"><i>🎫</i>团购</a>
+      <a href="list.html?biz=hotel"><i>🏨</i>酒店旅行</a>
+      <a href="list.html?biz=flash"><i>⚡</i>闪购</a>
+      <a href="list.html?biz=drug"><i>💊</i>看病买药</a>
+      <a href="list.html?biz=movie"><i>🎬</i>电影演出</a>
+    </nav>
+
     <section class="bn-banner">
       <div class="bn-banner-view" id="bnBannerView">
         <canvas id="bnParticles" style="position:absolute;inset:0;width:100%;height:100%;z-index:1;pointer-events:none;"></canvas>
@@ -40,14 +51,14 @@
       <div class="bn-promo-col">
         <div class="bn-promo-head">
           <h3>神抢手</h3><span class="bn-promo-sub">限时秒杀中</span>
-          <a class="bn-promo-more" href="list.html">更多 ›</a>
+          <a class="bn-promo-more" href="list.html?biz=flash">更多 ›</a>
         </div>
         <div class="bn-promo-list" id="bnPromo1"></div>
       </div>
       <div class="bn-promo-col">
         <div class="bn-promo-head">
           <h3>拼好饭精选</h3><span class="bn-promo-sub">0元起送</span>
-          <a class="bn-promo-more" href="list.html">更多 ›</a>
+          <a class="bn-promo-more" href="list.html?biz=takeout">更多 ›</a>
         </div>
         <div class="bn-promo-list" id="bnPromo2"></div>
       </div>
@@ -55,21 +66,21 @@
     <script>
     (function(){
       var A = [
-        {t:'CoCo 双倍芋泥奶绿', p:'¥9.9', o:'¥15.9', img:'./images/shop-4.jpg', tag:'正在秒杀'},
-        {t:'熏肉大饼（含粥）', p:'¥20.7', o:'¥35', img:'./images/shop-3.jpg', tag:'免配送费'},
-        {t:'招牌炸鸡桶', p:'¥29.9', o:'¥45', img:'./images/shop-6.jpg', tag:'限时'},
-        {t:'鲜榨柠檬茶', p:'¥8.8', o:'¥14', img:'./images/shop-5.jpg', tag:'爆款'}
+        {t:'CoCo 双倍芋泥奶绿', p:'¥9.9', o:'¥15.9', img:'./images/shop-4.jpg', tag:'正在秒杀', sid:4},
+        {t:'熏肉大饼（含粥）', p:'¥20.7', o:'¥35', img:'./images/shop-3.jpg', tag:'免配送费', sid:3},
+        {t:'招牌炸鸡桶', p:'¥29.9', o:'¥45', img:'./images/shop-6.jpg', tag:'限时', sid:6},
+        {t:'鲜榨柠檬茶', p:'¥8.8', o:'¥14', img:'./images/shop-5.jpg', tag:'爆款', sid:5}
       ];
       var B = [
-        {t:'挪瓦咖啡 吨吨桶', p:'¥12.4', img:'./images/shop-11.jpg', tag:'免配送费'},
-        {t:'炸串盖码饭', p:'¥13.4', img:'./images/shop-1.jpg', tag:'开业特惠'},
-        {t:'沙县小吃套餐', p:'¥15.9', img:'./images/shop-3.jpg', tag:'月售 2000+'},
-        {t:'甜品双人餐', p:'¥19.9', img:'./images/shop-4.jpg', tag:'新客立减'}
+        {t:'挪瓦咖啡 吨吨桶', p:'¥12.4', img:'./images/shop-11.jpg', tag:'免配送费', sid:11},
+        {t:'炸串盖码饭', p:'¥13.4', img:'./images/shop-1.jpg', tag:'开业特惠', sid:1},
+        {t:'沙县小吃套餐', p:'¥15.9', img:'./images/shop-3.jpg', tag:'月售 2000+', sid:3},
+        {t:'甜品双人餐', p:'¥19.9', img:'./images/shop-4.jpg', tag:'新客立减', sid:4}
       ];
       function render(box, list, isB){
         if(!box) return;
         box.innerHTML = list.map(function(d){
-          return '<a class="bn-promo-item" href="list.html">' +
+          return '<a class="bn-promo-item" href="detail.html?id=' + (d.sid || 1) + '">' +
             '<img src="' + d.img + '" alt="' + d.t + '">' +
             '<div class="bn-promo-info"><h4>' + d.t + '</h4>' +
             '<p class="bn-promo-price">' + d.p + (d.o ? ' <em>¥' + d.o.replace('¥','') + '</em>' : '') + '</p>' +

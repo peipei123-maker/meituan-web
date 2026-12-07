@@ -7,13 +7,31 @@
   var B = window.BUNING;
   B.header('');
 
+  /* 业务线：入口在首页，映射到若干分类；没有品类的业务（闪购/买药）先给「即将接入」 */
+  var BIZ = {
+    takeout: { name: '外卖', ids: [1, 2, 3, 4] },
+    groupon: { name: '团购', ids: [5, 7, 8] },
+    hotel: { name: '酒店旅行', ids: [6] },
+    movie: { name: '电影演出', ids: [5] },
+    flash: { name: '闪购', ids: [] },
+    drug: { name: '看病买药', ids: [] }
+  };
+  var bizKey = B.q('biz') || '';
+  var biz = BIZ[bizKey] || null;
+
   var state = {
-    categoryId: Number(B.q('categoryId')) || 0,
+    categoryId: bizKey ? 0 : (Number(B.q('categoryId')) || 0),
     sort: 'default',
     kw: '',
     page: 1,
     size: 8
   };
+
+  if (biz) {
+    var h = document.querySelector('.bn-sec-head h3, h2');
+    if (h) h.textContent = biz.name + '频道';
+    document.title = biz.name + '频道 - 美团生活';
+  }
 
   /* ---------- 分类导航条 ---------- */
   B.api('/api/buning/category/list').then(function (list) {
@@ -62,12 +80,22 @@
     var box = document.getElementById('bnList');
     box.innerHTML = '<p class="bn-empty">加载中…</p>';
 
+    /* 闪购 / 买药：暂时没有品类数据，直接给「即将接入」，不请求接口 */
+    if (biz && !biz.ids.length) {
+      box.innerHTML = '<div class="bn-empty-block" style="background:#fff;border-radius:14px;">' + biz.name +
+        '业务正在接入，敬请期待<br><span style="font-size:13px;color:#aaa;">其余频道已可用：外卖 / 团购 / 酒店旅行 / 电影演出</span></div>';
+      document.getElementById('bnTotal').textContent = '';
+      document.getElementById('bnPager').innerHTML = '';
+      return;
+    }
+
     // 有关键词就调搜索接口，否则调列表接口（两个接口都真实调用）
     var isSearch = !!state.kw;
     var url = isSearch
       ? '/api/buning/shop/search?kw=' + encodeURIComponent(state.kw) + '&page=' + state.page + '&size=' + state.size
       : '/api/buning/shop/list?page=' + state.page + '&size=' + state.size +
-        (state.categoryId ? '&categoryId=' + state.categoryId : '') + '&sort=' + state.sort;
+        (state.categoryId ? '&categoryId=' + state.categoryId : '') +
+        (biz && biz.ids.length ? '&categoryIds=' + biz.ids.join(',') : '') + '&sort=' + state.sort;
 
     B.api(url).then(function (data) {
       var list = data.list || [];
@@ -75,7 +103,10 @@
         '共 ' + data.total + ' 家' + (isSearch ? '（关键词：' + state.kw + '）' : '');
 
       if (!list.length) {
-        box.innerHTML = '<p class="bn-empty">没有符合条件的商家，换个词试试</p>';
+        box.innerHTML = (biz && !biz.ids.length)
+          ? '<div class="bn-empty-block" style="background:#fff;border-radius:14px;">' + biz.name +
+            '业务正在接入，敬请期待<br><span style="font-size:13px;color:#aaa;">其余频道已可用：外卖 / 团购 / 酒店旅行 / 电影演出</span></div>'
+          : '<p class="bn-empty">没有符合条件的商家，换个词试试</p>';
         document.getElementById('bnPager').innerHTML = '';
         return;
       }
