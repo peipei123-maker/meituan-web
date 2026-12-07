@@ -140,3 +140,25 @@
       .then(renderComments);
   });
 })();
+
+
+/* ---------- 点菜 / 评价 标签切换（原来只是两个 h3，点了没反应） ---------- */
+document.addEventListener('DOMContentLoaded', function () {
+  var tDish = document.getElementById('bnTabDish');
+  var tCmt = document.getElementById('bnTabCmt');
+  var tip = document.getElementById('bnDishTip');
+  if (!tDish || !tCmt) return;
+  function go(which) {
+    var isDish = which === 'dish';
+    tDish.classList.toggle('on', isDish);
+    tCmt.classList.toggle('on', !isDish);
+    if (tip) {
+      var n = document.querySelectorAll('#bnComments .bn-comment').length;
+      tip.textContent = isDish ? '招牌菜 · 月售最高' : ('按时间倒序 · 共 ' + n + ' 条评价');
+    }
+    var target = isDish ? document.getElementById('bnDishes') : document.getElementById('bnComments');
+    if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+  tDish.addEventListener('click', function () { go('dish'); });
+  tCmt.addEventListener('click', function () { go('cmt'); });
+});

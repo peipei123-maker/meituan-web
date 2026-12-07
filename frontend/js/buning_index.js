@@ -43,6 +43,15 @@
       view.insertBefore(div, dots);
     });
 
+    /* 右侧两个促销小图（取轮播第 2、3 张） */
+    var side = document.getElementById('bnBannerSide');
+    if (side && list.length > 1) {
+      side.innerHTML = list.slice(1, 3).map(function (b) {
+        return '<a href="' + b.link + '"><img src="./images/' + b.image + '" alt="' + b.title + '">' +
+          '<div class="bn-side-text"><h3>' + b.title + '</h3><p>' + b.sub + '</p></div></a>';
+      }).join('');
+    }
+
     dots.innerHTML = list.map(function (_, i) {
       return '<button class="bn-dot' + (i === 0 ? ' is-on' : '') + '" data-i="' + i + '"></button>';
     }).join('');
