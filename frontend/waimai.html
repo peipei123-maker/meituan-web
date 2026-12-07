@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>外卖 - 美团生活</title>
+<!-- 姓名：卜宁   学号：24001010202   日期：2026-12-08   用途：外卖频道（照美团外卖首页结构：分类九宫格 + 神抢手/拼好饭 + 商家 feed） -->
+<link rel="stylesheet" href="./css/buning.css">
+<style>
+  .wm-wrap { max-width: 1080px; margin: 0 auto; padding: 0 16px 120px; }
+  .wm-addr { display: flex; align-items: center; gap: 10px; padding: 14px 0 10px; color: #333; font-size: 14px; }
+  .wm-addr b { font-size: 15px; }
+  .wm-addr span { color: #999; font-size: 12px; }
+
+  .wm-round { display: grid; grid-template-columns: repeat(5, 1fr); gap: 14px 6px; background: #fff; border-radius: 14px; padding: 18px 10px 8px; }
+  .wm-round a { text-align: center; color: #333; font-size: 13px; }
+  .wm-round i {
+    display: flex; align-items: center; justify-content: center; width: 56px; height: 56px; margin: 0 auto 8px;
+    border-radius: 50%; font-size: 26px; font-style: normal;
+  }
+  .wm-round a:hover i { transform: translateY(-2px); transition: transform .2s; }
+
+  .wm-promo { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 14px; }
+  .wm-promo-col { background: #fff; border-radius: 14px; padding: 14px 16px; }
+  .wm-promo-head { display: flex; align-items: baseline; gap: 8px; margin-bottom: 10px; }
+  .wm-promo-head h3 { font-size: 17px; margin: 0; }
+  .wm-promo-head span { font-size: 12px; color: #ff6a00; background: #fff2e8; padding: 2px 6px; border-radius: 8px; }
+  .wm-promo-head a { margin-left: auto; font-size: 12px; color: #999; }
+  .wm-promo-list { display: flex; flex-direction: column; gap: 10px; }
+  .wm-promo-item { display: flex; gap: 10px; }
+  .wm-promo-item img { width: 84px; height: 84px; border-radius: 10px; object-fit: cover; }
+  .wm-promo-info h4 { font-size: 14px; margin: 2px 0 6px; font-weight: 500; }
+  .wm-promo-price { color: #ff3c00; font-size: 16px; margin: 0 0 4px; }
+  .wm-promo-price em { color: #bbb; font-size: 12px; font-style: normal; text-decoration: line-through; margin-left: 4px; }
+  .wm-promo-tag { font-size: 11px; color: #ff6a00; border: 1px solid #ffd4b8; border-radius: 4px; padding: 1px 4px; }
+
+  .wm-fast { display: flex; align-items: center; gap: 12px; background: #fff; border-radius: 14px; padding: 14px 18px; margin-top: 14px; }
+  .wm-fast b { color: #ff6a00; font-size: 16px; }
+  .wm-fast span { color: #666; font-size: 13px; }
+  .wm-fast a { margin-left: auto; background: #ff6a00; color: #fff; border-radius: 16px; padding: 6px 16px; font-size: 13px; }
+
+  .wm-sec-head { display: flex; align-items: baseline; gap: 12px; margin: 20px 0 10px; }
+  .wm-sec-head h2 { font-size: 20px; margin: 0; }
+  .wm-sec-head em { font-style: normal; font-size: 13px; color: #999; }
+
+  .wm-shop { display: flex; gap: 14px; background: #fff; border-radius: 14px; padding: 14px; margin-bottom: 12px; }
+  .wm-shop-cover { position: relative; width: 140px; height: 140px; flex: none; border-radius: 10px; overflow: hidden; }
+  .wm-shop-cover img { width: 100%; height: 100%; object-fit: cover; }
+  .wm-shop-badge { position: absolute; left: 0; top: 0; background: rgba(255,106,0,.92); color: #fff; font-size: 11px; padding: 2px 6px; border-radius: 0 0 8px 0; }
+  .wm-shop-main { flex: 1; min-width: 0; }
+  .wm-shop-title { font-size: 16px; font-weight: 600; margin: 0 0 6px; display: flex; align-items: center; gap: 8px; }
+  .wm-shop-title span { font-size: 12px; color: #ff6a00; background: #fff2e8; padding: 1px 6px; border-radius: 6px; font-weight: 400; }
+  .wm-shop-meta { font-size: 12px; color: #888; margin-bottom: 8px; display: flex; flex-wrap: wrap; gap: 8px; }
+  .wm-shop-tags { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
+  .wm-shop-tags em { font-style: normal; font-size: 11px; color: #ff6a00; border: 1px solid #ffd4b8; border-radius: 4px; padding: 1px 5px; }
+  .wm-hot { font-size: 12px; color: #666; background: #fafafa; border-radius: 8px; padding: 6px 10px; }
+  .wm-hot b { color: #ff3c00; }
+  @media (max-width: 720px) {
+    .wm-promo { grid-template-columns: 1fr; }
+    .wm-round { grid-template-columns: repeat(4, 1fr); }
+    .wm-shop-cover { width: 100px; height: 100px; }
+  }
+</style>
+</head>
+<body>
+<header class="bn-header"><div class="bn-wrap bn-header-inner" id="bnHeader"></div></header>
+
+<main class="wm-wrap">
+  <div class="wm-addr">
+    <b id="wmAddr">大连东软信息学院（校内）</b>
+    <span>· 约 30 分钟送达</span>
+  </div>
+
+  <!-- 分类九宫格 -->
+  <nav class="wm-round">
+    <a href="list.html?categoryId=1"><i style="background:#ffece0;">🍜</i>美食</a>
+    <a href="list.html?categoryId=4"><i style="background:#ffe9f1;">🥤</i>甜点饮品</a>
+    <a href="list.html?biz=flash"><i style="background:#e8f4ff;">🛒</i>超市便利</a>
+    <a href="list.html?biz=flash"><i style="background:#e9f9ec;">🍎</i>蔬菜水果</a>
+    <a href="list.html?biz=drug"><i style="background:#fff6e0;">💊</i>看病买药</a>
+    <a href="list.html?categoryId=4"><i style="background:#ffe9ef;">☕</i>下午茶</a>
+    <a href="list.html?categoryId=1"><i style="background:#f0f0ff;">🎓</i>校园专区</a>
+    <a href="list.html?biz=takeout"><i style="background:#fff1e0;">🍱</i>拼好饭</a>
+    <a href="list.html?biz=takeout"><i style="background:#e8fbff;">🛵</i>跑腿</a>
+    <a href="list.html?categoryId=1"><i style="background:#fff2e6;">🥘</i>家常菜</a>
+  </nav>
+
+  <!-- 神抢手 / 拼好饭 -->
+  <section class="wm-promo">
+    <div class="wm-promo-col">
+      <div class="wm-promo-head"><h3>神抢手</h3><span>限时秒杀中</span><a href="list.html?biz=takeout">更多 ›</a></div>
+      <div class="wm-promo-list" id="wmPromo1"></div>
+    </div>
+    <div class="wm-promo-col">
+      <div class="wm-promo-head"><h3>拼好饭精选</h3><span>0元起送</span><a href="list.html?biz=takeout">更多 ›</a></div>
+      <div class="wm-promo-list" id="wmPromo2"></div>
+    </div>
+  </section>
+
+  <div class="wm-fast"><b>极速送达</b><span>这些商家 15 分钟送达</span><a href="list.html?biz=takeout">马上点 ›</a></div>
+
+  <div class="wm-sec-head"><h2>附近商家</h2><em id="wmCount">加载中…</em></div>
+  <div id="wmShops"></div>
+</main>
+
+<footer class="bn-footer">
+  <div class="bn-wrap bn-footer-inner">
+    <div>美团生活（课程作业演示站）· 卜宁 · 24001010202</div>
+    <div class="bn-footer-links">
+      <a href="index.html">首页</a><a href="list.html">全部商家</a>
+      <a href="about.html">关于本站</a><a href="admin/index.html">后台管理</a>
+    </div>
+  </div>
+</footer>
+
+<script src="./js/buning_common.js"></script>
+<script src="./js/buning_cart.js"></script>
+<script src="./js/buning_waimai.js"></script>
+</body>
+</html>
