@@ -13,8 +13,8 @@
     groupon: { name: '团购', ids: [5, 7, 8] },
     hotel: { name: '酒店旅行', ids: [6] },
     movie: { name: '电影演出', ids: [5] },
-    flash: { name: '闪购', ids: [] },
-    drug: { name: '看病买药', ids: [] }
+    flash: { name: '闪购', ids: [10] },
+    drug: { name: '看病买药', ids: [9] }
   };
   var bizKey = B.q('biz') || '';
   var biz = BIZ[bizKey] || null;

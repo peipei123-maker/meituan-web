@@ -429,3 +429,7 @@ body { padding-bottom: 96px; }
 }
 .bn-biz a:hover { background: #ffe9d8; color: #ff6a00; }
 .bn-biz i { font-style: normal; font-size: 17px; }
+
+.wm-mode { margin-left: auto; display: flex; background: #fff; border-radius: 18px; padding: 3px; }
+.wm-mode button { border: 0; background: none; font-size: 13px; color: #666; padding: 6px 16px; border-radius: 15px; cursor: pointer; }
+.wm-mode button.is-on { background: #ff6a00; color: #fff; }
