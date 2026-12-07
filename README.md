@@ -137,3 +137,12 @@ node server.js
 - **登录态**：登录成功把 token 存 `localStorage`，后续请求带 `Authorization: Bearer`；401 统一拦截跳登录。
 - **后台鉴权**：进后台页先校验 token 与 role，管理接口在服务端再校验一次，前端隐藏不等于安全。
 - **AI 推荐**：首页「AI 帮你选」调用后端 `/api/buning/ai/chat`，后端把商家列表作为上下文交给大模型，key 只放 `.env`；未配置 key 时自动降级为本地推荐，保证页面可用。
+
+
+## 源码仓库（发布链接）
+
+- Gitee：https://gitee.com/bnning/meituan-web
+- GitHub：https://github.com/peipei123-maker/meituan-web
+
+> 课程作业演示站，后端为本地 Node 服务，线上仓库仅存放源码。
+
