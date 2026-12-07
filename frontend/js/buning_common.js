@@ -85,7 +85,7 @@
     var user = bnUser();
     var right = user
       ? '<a href="profile.html">' + (user.nickname || user.username) + '</a><a href="javascript:;" id="bnLogout">退出</a>'
-      : '<a href="login.html">登录</a><a class="bn-btn" href="register.html">注册</a>';
+      : '<a href="profile.html">我的</a><a href="login.html">登录</a><a class="bn-btn" href="register.html">注册</a>';
 
     host.innerHTML =
       '<a class="bn-logo" href="index.html"><span class="bn-logo-mark">美</span>美团生活</a>' +
