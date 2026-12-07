@@ -62,6 +62,18 @@
       '      <a href="profile.html" style="margin-left:auto;margin-right:14px;color:#ff6a00;font-size:13px;">我的订单 ›</a>' +
       '      <button id="bnCartClose">×</button></div>' +
       '    <div class="bn-cart-body" id="bnCartBody"></div>' +
+      '    <div class="bn-cart-addr">' +
+      '      <span>收货地址</span>' +
+      '      <input id="bnAddrInput" type="text" placeholder="请填写楼栋-门牌号，例如 7C-318" maxlength="60">' +
+      '    </div>' +
+      '    <div class="bn-cart-addr">' +
+      '      <span>送达时间</span>' +
+      '      <select id="bnTimeSel"><option>尽快送达</option><option>12:00-12:30</option><option>18:00-18:30</option><option>19:00-19:30</option></select>' +
+      '    </div>' +
+      '    <div class="bn-cart-addr">' +
+      '      <span>备注</span>' +
+      '      <input id="bnRemarkInput" type="text" placeholder="口味、忌口、放门口等（选填）" maxlength="60">' +
+      '    </div>' +
       '    <div class="bn-cart-coupon" id="bnCartCouponRow"></div>' +
       '    <div class="bn-cart-foot"><span>合计 <b id="bnCartTotal2">¥0.00</b></span>' +
       '      <button class="bn-btn" id="bnCartSubmit">提交订单</button></div>' +
@@ -73,6 +85,16 @@
 
   function coupons() { return read(COUPON_KEY, []); }
   function usable(total) { return coupons().filter(function (c) { return total >= c.limit; }); }
+
+  function fillAddr() {
+    var a = document.getElementById('bnAddrInput');
+    if (!a) return;
+    a.value = localStorage.getItem('bn_address') || '';
+    var t = document.getElementById('bnTimeSel');
+    if (t) t.value = localStorage.getItem('bn_time') || '尽快送达';
+    var r = document.getElementById('bnRemarkInput');
+    if (r) r.value = localStorage.getItem('bn_remark') || '';
+  }
 
   function renderCouponRow(total) {
     var row = document.getElementById('bnCartCouponRow');
@@ -217,7 +239,7 @@
     write(CART_KEY, c); render();
   }
 
-  function open() { ensureUI(); document.getElementById('bnCartMask').classList.add('is-on'); render(); }
+  function open() { ensureUI(); document.getElementById('bnCartMask').classList.add('is-on'); render(); fillAddr(); }
   function close() { document.getElementById('bnCartMask').classList.remove('is-on'); }
 
   function submit() {
@@ -228,6 +250,20 @@
       if (window.B) B.toast('「' + bad.title + '」还差 ¥' + money(bad.min - bad.sub) + ' 才到起送价 ¥' + bad.min);
       return;
     }
+    var addr = (document.getElementById('bnAddrInput') || {}).value || '';
+    addr = addr.trim();
+    if (!addr) {
+      if (window.B) B.toast('请先填写收货地址');
+      var el = document.getElementById('bnAddrInput');
+      if (el) el.focus();
+      return;
+    }
+    var timeSlot = (document.getElementById('bnTimeSel') || {}).value || '尽快送达';
+    var remark = ((document.getElementById('bnRemarkInput') || {}).value || '').trim();
+    localStorage.setItem('bn_address', addr);
+    localStorage.setItem('bn_time', timeSlot);
+    localStorage.setItem('bn_remark', remark);
+
     var fee = cartFee();
     var cut = picked ? Math.min(picked.amount, t.total) : 0;
     var pay = Math.max(0, t.total + fee - cut);
@@ -241,7 +277,7 @@
     orders.unshift({
       no: no, time: new Date().toLocaleString('zh-CN'), goods: t.total, delivery: fee, total: t.total + fee, discount: cut, pay: pay,
       coupon: picked ? (picked.name + ' 满' + picked.limit + '减' + picked.amount) : '',
-      status: '待收货', shops: shops
+      status: '待收货', address: addr, timeSlot: timeSlot, remark: remark, shops: shops
     });
     write(ORDER_KEY, orders.slice(0, 50));
     if (picked) write(COUPON_KEY, coupons().filter(function (x) { return x.id !== picked.id; }));
@@ -257,6 +293,8 @@
       '<p class="bn-order-amount">实付 <b>¥' + money(pay) + '</b></p>' +
       '<p class="bn-order-tip">商品 ¥' + money(t.total) + (fee ? ' + 配送费 ¥' + money(fee) : '') + (cut ? ' - 券 ¥' + money(cut) : '') + '</p>' +
       (cut ? '<p class="bn-order-tip">原价 ¥' + money(t.total) + '，优惠券抵扣 ¥' + money(cut) + '</p>' : '') +
+      '<p class="bn-order-tip">送达：' + addr + ' · ' + timeSlot + '</p>' +
+      (remark ? '<p class="bn-order-tip">备注：' + remark + '</p>' : '') +
       '<p class="bn-order-tip">' + shops.length + ' 家店 · ' + t.count + ' 件商品</p>' +
       '<div style="display:flex;gap:10px;justify-content:center;">' +
       '<button class="bn-btn" id="bnOrderOk">继续逛逛</button>' +

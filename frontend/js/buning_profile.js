@@ -41,6 +41,8 @@
     }).join('');
     return '<div class="bn-order-card" data-no="' + o.no + '">' +
       '<div class="bn-order-card-head"><b>订单号 ' + o.no + statusText(o) + '</b><span>' + esc(o.time) + '</span></div>' +
+      (o.address ? '<div class="bn-order-line" style="color:#888;"><span>送达：' + esc(o.address) + (o.timeSlot ? ' · ' + esc(o.timeSlot) : '') + '</span>' +
+        (o.remark ? '<span>备注：' + esc(o.remark) + '</span>' : '') + '</div>' : '') +
       shops +
       '<div class="bn-order-foot"><span class="sum">实付 <b>¥' + money(o.total) + '</b></span>' +
       '<span>' + (acts || '') + '</span></div></div>';
