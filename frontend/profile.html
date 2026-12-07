@@ -1,79 +1,110 @@
 <!DOCTYPE html>
-<!--
-  美团生活 · 个人中心
-  姓名：卜宁   学号：24001010202   日期：2026-11-30
--->
 <html lang="zh-CN">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>个人中心 · 美团生活</title>
-  <link rel="stylesheet" href="./css/buning.css">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>我的 - 美团生活</title>
+<!-- 姓名：卜宁   学号：24001010202   日期：2026-12-07   用途：我的（订单/待收货/待评价/售后/卡券/收藏/浏览记录） -->
+<link rel="stylesheet" href="./css/buning.css">
+<style>
+  .bn-mine { display: grid; grid-template-columns: 260px 1fr; gap: 18px; padding-top: 24px; }
+  .bn-mine-card { background: #fff; border-radius: 14px; padding: 22px; text-align: center; height: fit-content; }
+  .bn-mine-card img { width: 76px; height: 76px; border-radius: 50%; object-fit: cover; }
+  .bn-mine-card h3 { margin: 10px 0 4px; font-size: 17px; }
+  .bn-mine-card p { color: #999; font-size: 13px; margin: 0 0 4px; }
+  .bn-mine-nav { margin-top: 18px; display: flex; flex-direction: column; gap: 6px; text-align: left; }
+  .bn-mine-nav a { display: flex; justify-content: space-between; align-items: center; padding: 10px 12px; border-radius: 10px; color: #444; font-size: 14px; }
+  .bn-mine-nav a:hover, .bn-mine-nav a.is-on { background: #fff4ec; color: #ff6a00; }
+  .bn-mine-nav em { font-style: normal; color: #bbb; font-size: 12px; }
+
+  .bn-mine-main { min-height: 420px; }
+  .bn-mine-head { display: flex; align-items: center; gap: 14px; margin-bottom: 14px; }
+  .bn-mine-head h2 { font-size: 20px; margin: 0; }
+  .bn-mine-head span { color: #999; font-size: 13px; }
+
+  .bn-order-card { background: #fff; border-radius: 14px; padding: 18px 22px; margin-bottom: 14px; }
+  .bn-order-card-head { display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid #f2f2f4; padding-bottom: 10px; margin-bottom: 12px; }
+  .bn-order-card-head b { font-size: 15px; }
+  .bn-order-card-head span { color: #999; font-size: 12px; }
+  .bn-order-shop { margin-bottom: 8px; }
+  .bn-order-shop h4 { font-size: 14px; margin: 0 0 6px; }
+  .bn-order-line { display: flex; justify-content: space-between; color: #666; font-size: 13px; padding: 3px 0; }
+  .bn-order-foot { display: flex; align-items: center; justify-content: space-between; border-top: 1px dashed #eee; padding-top: 10px; margin-top: 6px; }
+  .bn-order-foot .sum { color: #666; font-size: 14px; }
+  .bn-order-foot .sum b { color: #ff6a00; font-size: 18px; }
+  .bn-mini-btn { height: 32px; line-height: 30px; padding: 0 14px; border-radius: 16px; font-size: 13px; border: 1px solid #ffd4b8; background: #fff; color: #ff6a00; cursor: pointer; }
+  .bn-mini-btn.solid { background: #ff6a00; border-color: #ff6a00; color: #fff; }
+  .bn-status { font-size: 12px; padding: 2px 8px; border-radius: 10px; background: #fff4ec; color: #ff6a00; margin-left: 8px; }
+  .bn-status.gray { background: #f3f3f5; color: #888; }
+
+  .bn-coupon { display: flex; align-items: center; gap: 16px; background: #fff; border-radius: 12px; padding: 16px 20px; margin-bottom: 12px; border-left: 4px solid #ff6a00; }
+  .bn-coupon .amt { color: #ff6a00; font-size: 26px; font-weight: 700; min-width: 76px; }
+  .bn-coupon .amt small { font-size: 13px; font-weight: 400; }
+  .bn-coupon .info { flex: 1; }
+  .bn-coupon .info b { display: block; font-size: 15px; margin-bottom: 4px; }
+  .bn-coupon .info span { color: #999; font-size: 12px; }
+  .bn-coupon .use { height: 32px; line-height: 30px; padding: 0 16px; border-radius: 16px; border: 1px solid #ff6a00; color: #ff6a00; background: #fff; font-size: 13px; cursor: pointer; }
+
+  .bn-mini-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+  .bn-mini-item { background: #fff; border-radius: 12px; overflow: hidden; display: block; color: inherit; }
+  .bn-mini-item img { width: 100%; height: 110px; object-fit: cover; }
+  .bn-mini-item div { padding: 10px 12px; }
+  .bn-mini-item b { display: block; font-size: 14px; margin-bottom: 4px; }
+  .bn-mini-item span { color: #999; font-size: 12px; }
+
+  .bn-empty-block { background: #fff; border-radius: 14px; padding: 56px 20px; text-align: center; color: #999; font-size: 14px; }
+  .bn-empty-block a { color: #ff6a00; }
+</style>
 </head>
 <body>
-  <header class="bn-header"><div class="bn-wrap bn-header-inner"></div></header>
+<header class="bn-header">
+  <div class="bn-wrap bn-header-inner" id="bnHeader"></div>
+</header>
 
-  <main class="bn-wrap">
-    <div class="bn-profile">
-      <aside class="bn-profile-card">
-        <img src="./images/avatar-default.png" alt="头像" id="bnAvatar">
-        <h3 id="bnNick">加载中…</h3>
-        <p id="bnAccount"></p>
-        <p style="margin-top:6px;">身份证：学生演示账号</p>
-        <div style="margin-top:16px;display:flex;flex-direction:column;gap:8px;">
-          <a class="bn-btn" href="list.html">去逛逛</a>
-          <button class="bn-btn-ghost" id="bnLogoutBtn" style="cursor:pointer;">退出登录</button>
-        </div>
-      </aside>
-
-      <section class="bn-panel">
-        <div class="bn-tabs" id="bnTabs">
-          <div class="bn-tab is-on" data-tab="info">基本信息</div>
-          <div class="bn-tab" data-tab="fav">我的收藏</div>
-          <div class="bn-tab" data-tab="set">设置</div>
-        </div>
-
-        <div id="bnPaneInfo">
-          <ul class="bn-info-list">
-            <li><b>用户名</b><span id="bnIUser">-</span></li>
-            <li><b>昵称</b><span id="bnINick">-</span></li>
-            <li><b>手机号</b><span id="bnIPhone">-</span></li>
-            <li><b>角色</b><span id="bnIRole">-</span></li>
-            <li><b>注册时间</b><span id="bnICreated">-</span></li>
-            <li><b>收藏数</b><span id="bnIFav">-</span></li>
-          </ul>
-        </div>
-
-        <div id="bnPaneFav" style="display:none;">
-          <div class="bn-cards" id="bnFavList" style="grid-template-columns:repeat(3,1fr);"></div>
-        </div>
-
-        <div id="bnPaneSet" style="display:none;">
-          <p style="color:var(--bn-gray);font-size:14px;line-height:2;">
-            这里演示"登录态保持"：token 存在 localStorage，刷新页面依然是登录状态。<br>
-            清除浏览器数据或点左侧「退出登录」即可退出。<br>
-            管理员账号（buning）登录后可在页脚进入后台管理。
-          </p>
-          <div style="margin-top:14px;display:flex;gap:10px;">
-            <a class="bn-btn" href="admin/index.html">进入后台管理</a>
-            <button class="bn-btn-ghost" id="bnClearBtn" style="cursor:pointer;">清除本地登录态</button>
-          </div>
-        </div>
-      </section>
-    </div>
-  </main>
-
-  <footer class="bn-footer">
-    <div class="bn-wrap bn-footer-inner">
-      <div>美团生活（课程作业演示站）· 卜宁 · 24001010202</div>
-      <div class="bn-footer-links">
-        <a href="index.html">首页</a><a href="list.html">全部商家</a>
-        <a href="about.html">关于本站</a><a href="admin/index.html">后台管理</a>
+<main class="bn-wrap">
+  <div class="bn-mine">
+    <aside class="bn-mine-card">
+      <img src="./images/avatar-default.png" alt="头像">
+      <h3 id="bnNick">加载中…</h3>
+      <p id="bnAccount">-</p>
+      <p id="bnLoginState" style="color:#ff6a00;">-</p>
+      <div class="bn-mine-nav" id="bnMineNav">
+        <a href="javascript:;" data-pane="orders" class="is-on">我的订单 <em id="cOrders">0</em></a>
+        <a href="javascript:;" data-pane="pending">待收货 <em id="cPending">0</em></a>
+        <a href="javascript:;" data-pane="review">待评价 <em id="cReview">0</em></a>
+        <a href="javascript:;" data-pane="refund">退款/售后 <em id="cRefund">0</em></a>
+        <a href="javascript:;" data-pane="coupons">红包卡券 <em id="cCoupons">0</em></a>
+        <a href="javascript:;" data-pane="fav">我的收藏 <em id="cFav">0</em></a>
+        <a href="javascript:;" data-pane="history">浏览记录 <em id="cHistory">0</em></a>
       </div>
-    </div>
-  </footer>
+      <div style="margin-top:18px;display:flex;flex-direction:column;gap:8px;">
+        <a class="bn-btn" href="list.html">去逛逛</a>
+        <button class="bn-btn-ghost" id="bnLogoutBtn" style="cursor:pointer;">退出登录</button>
+      </div>
+    </aside>
 
-  <script src="./js/buning_common.js"></script>
-  <script src="./js/buning_profile.js"></script>
+    <section class="bn-mine-main">
+      <div class="bn-mine-head">
+        <h2 id="bnPaneTitle">我的订单</h2>
+        <span id="bnPaneTip"></span>
+      </div>
+      <div id="bnPaneBody"></div>
+    </section>
+  </div>
+</main>
+
+<footer class="bn-footer">
+  <div class="bn-wrap bn-footer-inner">
+    <div>美团生活（课程作业演示站）· 卜宁 · 24001010202</div>
+    <div class="bn-footer-links">
+      <a href="index.html">首页</a><a href="list.html">全部商家</a>
+      <a href="about.html">关于本站</a><a href="admin/index.html">后台管理</a>
+    </div>
+  </div>
+</footer>
+
+<script src="./js/buning_common.js"></script>
+<script src="./js/buning_cart.js"></script>
+<script src="./js/buning_profile.js"></script>
 </body>
 </html>
