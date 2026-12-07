@@ -88,8 +88,8 @@
         '<div class="bn-card-body">' +
         '  <div class="bn-card-title">' + s.title + '</div>' +
         '  <div class="bn-card-rate"><b>' + (s.rating || '4.8') + '</b><span>月售 ' + (s.sales || 0) + '</span><span class="bn-card-dist">人均 ' + B.price(s.price) + '</span></div>' +
-        '  <div class="bn-card-deliver"><span class="bn-tag-mini">美团专送</span> 免配送费 · 约 30 分钟</div>' +
-        '  <div class="bn-card-coupon"><i>券</i>满 30 减 8　满 50 减 15</div>' +
+        '  <div class="bn-card-deliver"><span class="bn-tag-mini">美团专送</span> 免配送费 · ' + B.distance(s.id) + ' · 约 ' + B.deliverTime(s.id) + '</div>' +
+        '  <div class="bn-card-coupon"><i>券</i>' + B.coupon(s.id) + '</div>' +
         '</div></a>';
         }).join('');
 

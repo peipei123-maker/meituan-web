@@ -127,6 +127,19 @@
     });
   }
 
+
+/* 优惠券与配送时间：按商家 id 生成不同文案，避免全站同一句（看着像假数据） */
+var BN_COUPONS = [
+  '满 30 减 8　满 50 减 15',
+  '满 20 减 5　满 40 减 10',
+  '满 50 减 12　满 80 减 20',
+  '满 15 减 3　满 30 减 8',
+  '满 25 减 6　满 60 减 18'
+];
+function bnCoupon(id) { return BN_COUPONS[Math.abs(Number(id) || 0) % BN_COUPONS.length]; }
+function bnDeliverTime(id) { return (18 + (Math.abs(Number(id) || 0) % 4) * 7) + ' 分钟'; }
+function bnDistance(id) { return (0.4 + (Math.abs(Number(id) || 0) % 7) * 0.35).toFixed(1) + ' km'; }
+
   window.BUNING = {
     api: bnRequest,
     token: bnToken,
@@ -136,6 +149,9 @@
     toast: bnToast,
     price: bnPrice,
     img: bnImg,
+    coupon: bnCoupon,
+    deliverTime: bnDeliverTime,
+    distance: bnDistance,
     tags: bnTagList,
     q: bnQuery,
     header: bnRenderHeader,

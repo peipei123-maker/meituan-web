@@ -163,13 +163,16 @@ app.get('/api/buning/shop/search', async (req, res) => {
   if (!kw) return ok(res, { total: 0, page, size, list: [] });
 
   const like = `%${kw}%`;
+  // 命中范围：店名 / 简介 / 标签 / 所属分类名（搜“火锅”也能命中分类为火锅的店）
+  const where = `WHERE s.title LIKE ? OR s.intro LIKE ? OR s.tags LIKE ?
+       OR EXISTS (SELECT 1 FROM buning_category c WHERE c.id = s.category_id AND c.name LIKE ?)`;
   const [[{ total }]] = await pool.query(
-    `SELECT COUNT(*) AS total FROM buning_shop
-     WHERE title LIKE ? OR intro LIKE ? OR tags LIKE ?`, [like, like, like]);
+    `SELECT COUNT(*) AS total FROM buning_shop s ${where}`, [like, like, like, like]);
   const [list] = await pool.query(
-    `SELECT id, title, cover, price, rating, sales, tags, intro, category_id AS categoryId
-     FROM buning_shop WHERE title LIKE ? OR intro LIKE ? OR tags LIKE ?
-     ORDER BY sales DESC LIMIT ? OFFSET ?`, [like, like, like, size, (page - 1) * size]);
+    `SELECT s.id, s.title, s.cover, s.price, s.rating, s.sales, s.tags, s.intro,
+            s.category_id AS categoryId
+     FROM buning_shop s ${where}
+     ORDER BY s.sales DESC LIMIT ? OFFSET ?`, [like, like, like, like, size, (page - 1) * size]);
 
   ok(res, { total, page, size, kw, list });
 });
