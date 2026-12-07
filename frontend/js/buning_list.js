@@ -84,17 +84,14 @@
           return '<span class="bn-tag">' + t + '</span>';
         }).join('');
         return '<a class="bn-card" href="detail.html?id=' + s.id + '">' +
-          '<img class="bn-card-cover" src="' + B.img(s.cover) + '" alt="' + s.title + '">' +
-          '<div class="bn-card-body">' +
-          '  <div class="bn-card-title">' + s.title + '</div>' +
-          '  <div class="bn-card-intro">' + (s.intro || '') + '</div>' +
-          '  <div style="display:flex;gap:6px;margin-top:8px;">' + tags + '</div>' +
-          '  <div class="bn-card-meta">' +
-          '    <span class="bn-star">★ ' + s.rating + '</span>' +
-          '    <span>月售 ' + s.sales + '</span>' +
-          '    <span class="bn-price">' + B.price(s.price) + '/人</span>' +
-          '  </div></div></a>';
-      }).join('');
+        '<img class="bn-card-cover" src="' + B.img(s.cover) + '" alt="' + s.title + '">' +
+        '<div class="bn-card-body">' +
+        '  <div class="bn-card-title">' + s.title + '</div>' +
+        '  <div class="bn-card-rate"><b>' + (s.rating || '4.8') + '</b><span>月售 ' + (s.sales || 0) + '</span><span class="bn-card-dist">人均 ' + B.price(s.price) + '</span></div>' +
+        '  <div class="bn-card-deliver"><span class="bn-tag-mini">美团专送</span> 免配送费 · 约 30 分钟</div>' +
+        '  <div class="bn-card-coupon"><i>券</i>满 30 减 8　满 50 减 15</div>' +
+        '</div></a>';
+        }).join('');
 
       renderPager(data.total, data.page, data.size);
     });

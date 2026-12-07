@@ -226,3 +226,64 @@ button, input, select, textarea { font-family: inherit; font-size: 14px; outline
 
 /* ---------- 空状态 ---------- */
 .bn-empty { text-align: center; color: var(--bn-gray); padding: 60px 0; font-size: 15px; }
+
+/* ===== 详情页「点菜」列表 ===== */
+.bn-dish { display: flex; gap: 14px; padding: 14px 0; border-bottom: 1px dashed var(--bn-line); }
+.bn-dish:last-child { border-bottom: 0; }
+.bn-dish > img { width: 104px; height: 78px; object-fit: cover; border-radius: 8px; flex: 0 0 auto; }
+.bn-dish-info { flex: 1; min-width: 0; }
+.bn-dish-info h4 { font-size: 15px; font-weight: 700; margin: 0 0 6px; display: flex; align-items: center; gap: 8px; }
+.bn-dish-tag { font-style: normal; font-size: 11px; color: #ff6a00; background: #fff3e8; border-radius: 4px; padding: 1px 6px; font-weight: 400; }
+.bn-dish-sales { font-size: 12.5px; color: var(--bn-gray); margin: 0 0 10px; }
+.bn-dish-buy { display: flex; align-items: center; gap: 12px; }
+.bn-dish-price { color: #ff5000; font-size: 17px; font-weight: 700; }
+.bn-dish-btn { height: 30px; line-height: 30px; padding: 0 16px; font-size: 13px; border-radius: 15px; }
+.bn-tab { cursor: pointer; }
+.bn-tab.on { color: #ff5000; }
+
+/* 点菜列表：宽屏两列、窄屏单列 */
+#bnDishes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 28px; }
+@media (max-width: 900px) { #bnDishes { grid-template-columns: 1fr; } }
+
+/* ===== 15 个分类入口（3 行 × 5 个，模仿美团）===== */
+.bn-nav15 { display: grid !important; grid-template-columns: repeat(5, 1fr); gap: 16px 6px; padding: 6px 0 4px; }
+.bn-nav15-item { display: flex; flex-direction: column; align-items: center; gap: 6px; text-decoration: none; }
+.bn-nav15-ico {
+  width: 52px; height: 52px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+  font-size: 24px; background: #fff6ec; box-shadow: 0 2px 6px rgba(255, 150, 60, .12); transition: transform .18s ease;
+}
+.bn-nav15-item.hot .bn-nav15-ico { width: 62px; height: 62px; font-size: 29px; background: #fff1e2; }
+.bn-nav15-item:hover .bn-nav15-ico { transform: translateY(-2px) scale(1.04); }
+.bn-nav15-txt { font-size: 12.5px; color: #333; }
+.bn-nav15-item.hot .bn-nav15-txt { font-weight: 700; font-size: 13px; }
+
+/* ===== 神抢手 / 拼好饭 两栏促销 ===== */
+.bn-promo { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin: 18px 0 6px; }
+.bn-promo-col { background: #fff; border-radius: 14px; padding: 14px 14px 6px; box-shadow: 0 2px 12px rgba(31,35,41,.05); }
+.bn-promo-head { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
+.bn-promo-head h3 { font-size: 17px; font-weight: 800; margin: 0; color: #1f2329; }
+.bn-promo-sub { font-size: 12px; color: #ff5000; background: #fff1e8; border-radius: 9px; padding: 1px 7px; }
+.bn-promo-more { margin-left: auto; font-size: 12.5px; color: #9aa0a6; text-decoration: none; }
+.bn-promo-list { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.bn-promo-item { display: flex; gap: 8px; text-decoration: none; color: inherit; align-items: center; padding: 6px 0; }
+.bn-promo-item img { width: 62px; height: 62px; border-radius: 8px; object-fit: cover; flex: 0 0 auto; }
+.bn-promo-info { min-width: 0; }
+.bn-promo-info h4 { font-size: 12.5px; font-weight: 600; margin: 0 0 4px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bn-promo-price { margin: 0; font-size: 14px; color: #ff5000; font-weight: 800; }
+.bn-promo-price em { font-style: normal; font-size: 11.5px; color: #b8bec7; text-decoration: line-through; font-weight: 400; }
+.bn-promo-tag { font-size: 11px; color: #ff7a45; }
+@media (max-width: 760px) { .bn-promo { grid-template-columns: 1fr; } }
+
+/* ===== 商家卡片按美团格式：标题→评分月售→配送→优惠券条 ===== */
+.bn-card-rate { display: flex; align-items: baseline; gap: 10px; font-size: 12.5px; color: #6b7280; margin: 6px 0 4px; }
+.bn-card-rate b { color: #ff8f1f; font-size: 15px; }
+.bn-card-rate b::before { content: '★ '; font-size: 12px; }
+.bn-card-dist { margin-left: auto; color: #9aa0a6; }
+.bn-card-deliver { font-size: 12px; color: #6b7280; display: flex; align-items: center; gap: 6px; margin-bottom: 6px; }
+.bn-tag-mini { font-size: 11px; color: #ff7a45; border: 1px solid #ffd8c2; border-radius: 3px; padding: 0 4px; }
+.bn-card-coupon {
+  display: inline-flex; align-items: center; gap: 6px; font-size: 11.5px; color: #e8552c;
+  background: linear-gradient(90deg, #fff2ec, #fff8f5); border: 1px solid #ffdccd;
+  border-radius: 4px; padding: 2px 8px;
+}
+.bn-card-coupon i { font-style: normal; background: #ff5000; color: #fff; border-radius: 3px; padding: 0 4px; font-size: 10.5px; }

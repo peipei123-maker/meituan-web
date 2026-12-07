@@ -73,10 +73,37 @@
         .then(function (d) { B.toast(d.favorite ? '已收藏' : '已取消收藏'); });
     });
 
+    renderDishes(data.dishes || []);
     renderComments(data.comments || []);
   }).catch(function () {
     document.getElementById('bnDetail').innerHTML = '<p class="bn-empty">商家不存在或加载失败</p>';
   });
+
+  /* ---------- 点菜 ---------- */
+  function renderDishes(list) {
+    var box = document.getElementById('bnDishes');
+    if (!box) return;
+    if (!list.length) { box.innerHTML = '<p class="bn-empty">暂无菜品</p>'; return; }
+    box.innerHTML = list.map(function (d, i) {
+      return '<div class="bn-dish">' +
+        '<img src="' + d.img + '" alt="' + d.name + '">' +
+        '<div class="bn-dish-info">' +
+        '  <h4>' + d.name + '<em class="bn-dish-tag">' + d.tag + '</em></h4>' +
+        '  <p class="bn-dish-sales">月售 ' + d.sales + ' · 好评率 9' + (5 + i % 5) + '%</p>' +
+        '  <div class="bn-dish-buy">' +
+        '    <span class="bn-dish-price">¥' + d.price + '</span>' +
+        '    <button class="bn-btn bn-dish-btn" data-name="' + d.name + '">选规格</button>' +
+        '  </div>' +
+        '</div></div>';
+    }).join('');
+    box.addEventListener('click', function (e) {
+      var btn = e.target.closest('.bn-dish-btn');
+      if (!btn) return;
+      btn.textContent = '已加入';
+      B.toast('已加入购物车：' + btn.getAttribute('data-name'));
+      setTimeout(function () { btn.textContent = '选规格'; }, 1000);
+    });
+  }
 
   /* ---------- 评论 ---------- */
   function renderComments(list) {

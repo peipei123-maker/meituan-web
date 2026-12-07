@@ -12,6 +12,8 @@ const buning_pool = mysql.createPool({
   password: process.env.DB_PASSWORD || 'root',
   database: process.env.DB_NAME || 'buning_meituan',
   charset: 'utf8mb4',
+  // MySQL 8/9 默认 caching_sha2_password，本机（MySQL 9.4）必须允许取公钥，否则报 PUBLIC_KEY_RETRIEVAL_NOT_ALLOWED
+  allowPublicKeyRetrieval: true,
   waitForConnections: true,
   connectionLimit: 10,
   dateStrings: true

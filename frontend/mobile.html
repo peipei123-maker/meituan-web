@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<!--
+  美团生活 · 移动端预览外壳（用于报告截图 / 答辩演示"尽量还原 App"）
+  姓名：卜宁   学号：24001010202   日期：2026-12-03
+  说明：1) 本文件不修改任何原有页面，只在 390px 手机框内用同源 iframe 加载页面；
+        2) 加载后向 iframe 内注入一段移动端适配样式（同源可访问 contentDocument）；
+        3) 顶部可切换 8 个页面，底部模拟 App 四导航，纯原生实现，无任何 CDN。
+-->
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>美团生活 · 移动端预览</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; min-height: 100vh; display: flex; flex-direction: column;
+      align-items: center; gap: 18px; padding: 26px 12px 40px;
+      background: radial-gradient(circle at 50% 0%, #fff7e6 0%, #f5f6f8 45%, #eef0f4 100%);
+      font-family: "Microsoft YaHei", "PingFang SC", system-ui, sans-serif;
+      color: #1f2329;
+    }
+    h1 { font-size: 17px; margin: 0; font-weight: 700; letter-spacing: .5px; }
+    .hint { font-size: 12px; color: #8a9099; margin: 0; }
+
+    /* 页面切换条 */
+    .bn-tabs { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; max-width: 640px; }
+    .bn-tabs button {
+      font: inherit; font-size: 12px; padding: 6px 12px; border-radius: 14px; cursor: pointer;
+      border: 1px solid #ffe0a3; background: #fff; color: #7a5a13; transition: all .18s ease;
+    }
+    .bn-tabs button:hover { border-color: #ffc233; }
+    .bn-tabs button.on { background: #ffd43b; border-color: #ffc233; color: #3d2c00; font-weight: 700; }
+
+    /* 手机外壳 */
+    .phone {
+      position: relative; width: 390px; height: 812px; border-radius: 46px;
+      background: #101114; padding: 12px; box-shadow: 0 24px 60px rgba(20, 24, 34, .28), 0 2px 0 rgba(255,255,255,.6) inset;
+    }
+    .phone-screen {
+      position: relative; width: 100%; height: 100%; border-radius: 36px; overflow: hidden; background: #fff;
+    }
+    /* 状态栏 */
+    .status {
+      position: absolute; top: 0; left: 0; right: 0; height: 34px; z-index: 5;
+      display: flex; align-items: center; justify-content: space-between; padding: 0 22px;
+      font-size: 11.5px; color: #1f2329; font-weight: 700; pointer-events: none;
+      background: linear-gradient(#fff, rgba(255,255,255,0));
+    }
+    .status .right { display: flex; gap: 5px; align-items: center; }
+    .notch {
+      position: absolute; top: 8px; left: 50%; transform: translateX(-50%);
+      width: 118px; height: 24px; border-radius: 14px; background: #101114; z-index: 6;
+    }
+    iframe { width: 100%; height: 100%; border: 0; display: block; padding-top: 34px; background: #fff; }
+
+    /* 底部 App 导航（装饰用，点击切页） */
+    .tabbar {
+      position: absolute; left: 0; right: 0; bottom: 0; height: 58px; z-index: 5;
+      display: flex; border-top: 1px solid #f0f1f3; background: rgba(255,255,255,.97);
+      backdrop-filter: blur(6px);
+    }
+    .tabbar a {
+      flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 2px; font-size: 10.5px; color: #9aa0a6; text-decoration: none;
+    }
+    .tabbar a.on { color: #ffb300; font-weight: 700; }
+    .tabbar i { font-style: normal; font-size: 17px; line-height: 1; }
+
+    .note {
+      max-width: 620px; font-size: 12px; line-height: 1.7; color: #7d838c;
+      background: #fff; border: 1px solid #eceff4; border-radius: 12px; padding: 12px 16px;
+    }
+    .note b { color: #1f2329; }
+  </style>
+</head>
+<body>
+
+  <h1>美团生活 · 移动端预览</h1>
+  <p class="hint">手机框内为真实页面（同源 iframe），仅用于展示与截图，不改变 PC 端页面</p>
+
+  <div class="bn-tabs" id="bnTabs"></div>
+
+  <div class="phone">
+    <div class="notch"></div>
+    <div class="phone-screen">
+      <div class="status">
+        <span>9:41</span>
+        <span class="right">●●●　5G　▮</span>
+      </div>
+      <iframe id="bnFrame" src="index.html" title="页面预览"></iframe>
+      <nav class="tabbar" id="bnTabbar"></nav>
+    </div>
+  </div>
+
+  <div class="note">
+    <b>说明：</b>美团官方只提供移动端（App / 移动网页），本项目按指导书要求选择 PC 端实现完整 8 个前台页；
+    此处提供一个 <b>390×812 的手机预览外壳</b>，把同一套页面放进手机视口展示，用于报告截图与答辩时对比"还原度"。
+    注入的移动端样式只作用于本预览页，不改动站点源码。
+  </div>
+
+  <script>
+    /* 8 个页面（与 PC 端文件一一对应） */
+    var PAGES = [
+      { file: 'index.html',      name: '首页',      icon: '🏠' },
+      { file: 'list.html',       name: '列表',      icon: '🍽' },
+      { file: 'detail.html?id=1',name: '详情',      icon: '📄' },
+      { file: 'search.html',     name: '搜索',      icon: '🔍' },
+      { file: 'profile.html',    name: '我的',      icon: '👤' },
+      { file: 'login.html',      name: '登录',      icon: '🔑' },
+      { file: 'register.html',   name: '注册',      icon: '📝' },
+      { file: 'about.html',      name: '关于',      icon: 'ℹ' }
+    ];
+
+    /* 移动端适配样式：注入到 iframe 内部（同源），让 PC 布局在 390px 下变单列 */
+    var MOBILE_CSS = '\
+      html, body { width: 100% !important; overflow-x: hidden !important; }\
+      body { font-size: 13px !important; }\
+      .bn-wrap { width: 100% !important; max-width: 100% !important; margin: 0 !important; padding: 0 10px !important; }\
+      header.bn-header { position: sticky !important; top: 0 !important; z-index: 20 !important; }\
+      .bn-header-inner { flex-wrap: wrap !important; gap: 8px !important; padding: 8px 0 !important; }\
+      .bn-header-inner > * { min-width: 0 !important; }\
+      .bn-cates-inner { overflow-x: auto !important; white-space: nowrap !important; display: flex !important; gap: 8px !important; padding-bottom: 6px !important; }\
+      .bn-cates-inner > * { flex: 0 0 auto !important; }\
+      .bn-banner, .bn-banner-view { height: 150px !important; border-radius: 12px !important; }\
+      .bn-grid-cate { display: grid !important; grid-template-columns: repeat(4, 1fr) !important; gap: 10px 4px !important; }\
+      .bn-grid-cate > * { text-align: center !important; font-size: 11.5px !important; }\
+      .bn-grid-cate img, .bn-grid-cate svg { width: 34px !important; height: 34px !important; }\
+      .bn-cards { display: grid !important; grid-template-columns: 1fr 1fr !important; gap: 10px !important; }\
+      .bn-cards > *, .bn-card { width: 100% !important; min-width: 0 !important; }\
+      .bn-card img { height: 96px !important; object-fit: cover !important; }\
+      .bn-card h4 { font-size: 12.5px !important; line-height: 1.4 !important; }\
+      .bn-sec { margin: 14px 0 !important; }\
+      .bn-sec-head { flex-wrap: wrap !important; gap: 4px !important; }\
+      .bn-sec-head h3 { font-size: 15px !important; }\
+      .bn-panel { padding: 10px !important; border-radius: 12px !important; }\
+      .bn-detail, .bn-detail-wrap, .bn-shop-head { display: block !important; width: 100% !important; }\
+      .bn-detail > *, .bn-detail-wrap > * { width: 100% !important; max-width: 100% !important; }\
+      .bn-detail img, .bn-shop-head img { max-width: 100% !important; height: auto !important; }\
+      .bn-dish { display: flex !important; gap: 10px !important; }\
+      .bn-dish img { width: 78px !important; height: 78px !important; object-fit: cover !important; flex: 0 0 auto !important; }\
+      .bn-list-item, .bn-search-item, .bn-order-item { display: flex !important; gap: 10px !important; align-items: flex-start !important; }\
+      .bn-list-item img, .bn-search-item img { width: 84px !important; height: 84px !important; object-fit: cover !important; flex: 0 0 auto !important; }\
+      .bn-profile, .bn-mine, .bn-user-card { display: block !important; }\
+      .bn-form { width: 100% !important; max-width: 100% !important; margin: 0 auto !important; }\
+      .bn-form input, .bn-form button { width: 100% !important; }\
+      table { width: 100% !important; font-size: 11px !important; }\
+      img { max-width: 100% !important; }\
+      footer, .bn-footer { font-size: 11px !important; padding: 16px 10px !important; }\
+      .bn-admin, .bn-chart { width: 100% !important; }\
+    ';
+
+    var frame = document.getElementById('bnFrame');
+    var tabsEl = document.getElementById('bnTabs');
+    var tabbarEl = document.getElementById('bnTabbar');
+
+    /* 顶部切换按钮 */
+    PAGES.forEach(function (p, i) {
+      var b = document.createElement('button');
+      b.textContent = p.name;
+      b.onclick = function () { go(i); };
+      tabsEl.appendChild(b);
+    });
+
+    /* 底部四导航（本地内联 SVG，不用 emoji） */
+    var BOTTOM = [0, 1, 4, 7];
+    var SVG = {
+      home: '<svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M12 3 3 10.5V21h6v-6h6v6h6V10.5L12 3z"/></svg>',
+      list: '<svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M4 4h16v3H4zM4 10h16v3H4zM4 16h16v3H4z"/></svg>',
+      user: '<svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M12 12a4.5 4.5 0 1 0 0-9 4.5 4.5 0 0 0 0 9zm0 2c-4.4 0-8 2.5-8 5.5V21h16v-1.5c0-3-3.6-5.5-8-5.5z"/></svg>',
+      info: '<svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/></svg>'
+    };
+    var ICONS = ['home', 'list', 'user', 'info'];
+    BOTTOM.forEach(function (idx, k) {
+      var a = document.createElement('a');
+      a.href = 'javascript:void(0)';
+      a.innerHTML = SVG[ICONS[k]] + PAGES[idx].name;
+      a.style.display = 'flex';
+      a.style.flexDirection = 'column';
+      a.style.alignItems = 'center';
+      a.style.gap = '3px';
+      a.onclick = function () { go(idx); };
+      tabbarEl.appendChild(a);
+    });
+
+    function go(i) {
+      var btns = tabsEl.children, links = tabbarEl.children;
+      for (var k = 0; k < btns.length; k++) btns[k].classList.toggle('on', k === i);
+      for (var m = 0; m < links.length; m++) links[m].classList.toggle('on', BOTTOM[m] === i);
+      frame.src = PAGES[i].file;
+      if (history.replaceState) history.replaceState(null, '', '?p=' + encodeURIComponent(PAGES[i].file));
+    }
+
+    /* 同源注入移动端样式 */
+    frame.addEventListener('load', function () {
+      try {
+        var d = frame.contentDocument;
+        var old = d.getElementById('bnMobileStyle');
+        if (old) old.remove();
+        var st = d.createElement('style');
+        st.id = 'bnMobileStyle';
+        st.textContent = MOBILE_CSS;
+        d.head.appendChild(st);
+        fixViewport(d);
+      } catch (e) {
+        console.warn('注入样式失败（跨域或文件未加载）：', e.message);
+      }
+    });
+
+    /* 强制把页面装进手机视口：先把最宽的元素压到 100%，再逐个修栅格 */
+    function fixViewport(d) {
+      var vw = d.defaultView.innerWidth;
+      // PC 版页面 body 上有 min-width:1180px，必须先解开，否则永远铺到 1180
+      d.documentElement.style.setProperty('min-width', '0', 'important');
+      d.body.style.setProperty('min-width', '0', 'important');
+      d.body.style.setProperty('width', '100%', 'important');
+      d.documentElement.style.setProperty('overflow-x', 'hidden', 'important');
+      d.body.style.setProperty('overflow-x', 'hidden', 'important');
+
+      // 顶部页头：换行 + 搜索框占满
+      d.querySelectorAll('header.bn-header, .bn-header').forEach(function (h) {
+        h.style.setProperty('position', 'static', 'important');
+        h.style.setProperty('z-index', '1', 'important');
+      });
+      d.querySelectorAll('.bn-cates, .bn-cates-inner').forEach(function (n) {
+        n.style.setProperty('position', 'static', 'important');
+        n.style.setProperty('margin-top', '0', 'important');
+      });
+      d.querySelectorAll('.bn-header-inner').forEach(function (h) {
+        h.style.setProperty('display', 'flex', 'important');
+        h.style.setProperty('flex-wrap', 'wrap', 'important');
+        h.style.setProperty('width', '100%', 'important');
+        h.style.setProperty('gap', '8px', 'important');
+      });
+      d.querySelectorAll('input, select, textarea, button').forEach(function (el) {
+        el.style.setProperty('max-width', '100%', 'important');
+      });
+      d.querySelectorAll('input[type="text"], input[type="search"]').forEach(function (el) {
+        el.style.setProperty('width', '100%', 'important');
+        el.style.setProperty('flex', '1 1 100%', 'important');
+      });
+      // 顶部搜索表单：单独占一行，别被挤成一条竖缝
+      d.querySelectorAll('.bn-search, .bn-header-inner form').forEach(function (f) {
+        f.style.setProperty('order', '10', 'important');
+        f.style.setProperty('flex', '1 1 100%', 'important');
+        f.style.setProperty('width', '100%', 'important');
+        f.style.setProperty('min-width', '0', 'important');
+        f.style.setProperty('max-width', '100%', 'important');
+        f.style.setProperty('height', '34px', 'important');
+      });
+
+      // 分类九宫格 4 列、商家卡片 2 列
+      d.querySelectorAll('.bn-grid-cate').forEach(function (g) {
+        g.style.setProperty('display', 'grid', 'important');
+        g.style.setProperty('grid-template-columns', 'repeat(4, minmax(0, 1fr))', 'important');
+        g.style.setProperty('gap', '8px 2px', 'important');
+      });
+      d.querySelectorAll('.bn-cards, .bn-hot-list, .bn-goods').forEach(function (g) {
+        g.style.setProperty('display', 'grid', 'important');
+        g.style.setProperty('grid-template-columns', 'repeat(2, minmax(0, 1fr))', 'important');
+        g.style.setProperty('gap', '10px', 'important');
+      });
+
+      // 兜底：任何比视口还宽的元素压到 100%
+      var all = d.querySelectorAll('body *');
+      for (var i = 0; i < all.length; i++) {
+        var el = all[i];
+        var r = el.getBoundingClientRect();
+        if (r.width > vw + 2) {
+          el.style.setProperty('max-width', '100%', 'important');
+          el.style.setProperty('width', 'auto', 'important');
+        }
+      }
+
+      // 兜底：筛选/排序按钮（div/span 一类）被挤成竖排 → 强制横排并给足宽度
+      d.querySelectorAll('[class*="sort"], [class*="filter"], [class*="order"]').forEach(function (n) {
+        var t = (n.textContent || '').trim();
+        if (!t || t.length > 8) return;
+        n.style.setProperty('writing-mode', 'horizontal-tb', 'important');
+        n.style.setProperty('white-space', 'nowrap', 'important');
+        n.style.setProperty('min-width', 'max-content', 'important');
+        n.style.setProperty('width', 'auto', 'important');
+        n.style.setProperty('height', 'auto', 'important');
+        n.style.setProperty('padding', '6px 12px', 'important');
+        n.style.setProperty('line-height', '1.6', 'important');
+        n.style.setProperty('text-align', 'center', 'important');
+      });
+
+      // 兜底：任何"窄而高"的纯文字元素（被容器挤成竖排）→ 强制横排、按内容撑宽
+      d.querySelectorAll('body *').forEach(function (el) {
+        var t = (el.textContent || '').trim();
+        if (!t || el.children.length !== 0 || t.length > 8) return;
+        var r = el.getBoundingClientRect();
+        if (r.width > 0 && r.height > r.width * 1.15 && r.width < 120) {
+          el.style.setProperty('white-space', 'nowrap', 'important');
+          el.style.setProperty('width', 'max-content', 'important');
+          el.style.setProperty('min-width', 'max-content', 'important');
+          el.style.setProperty('line-height', '1.5', 'important');
+        }
+      });
+      // 卡片底部元信息一行排开
+      d.querySelectorAll('[class*="meta"]').forEach(function (m) {
+        m.style.setProperty('display', 'flex', 'important');
+        m.style.setProperty('flex-wrap', 'wrap', 'important');
+        m.style.setProperty('gap', '6px 10px', 'important');
+        m.style.setProperty('align-items', 'center', 'important');
+      });
+
+      // 兜底：被挤成竖排文字的小按钮/标签，恢复水平并给足宽度
+      var nodes = d.querySelectorAll('button, a, span, div, li, label');
+      for (var j = 0; j < nodes.length; j++) {
+        var n = nodes[j];
+        var cs2 = d.defaultView.getComputedStyle(n);
+        if (cs2.writingMode && cs2.writingMode !== 'horizontal-tb') {
+          n.style.setProperty('writing-mode', 'horizontal-tb', 'important');
+        }
+        var txt = (n.textContent || '').trim();
+        var nr = n.getBoundingClientRect();
+        if (txt && txt.length > 1 && n.children.length === 0 && nr.width < 110 && nr.height > nr.width * 1.5) {
+          n.style.setProperty('min-width', 'max-content', 'important');
+          n.style.setProperty('white-space', 'nowrap', 'important');
+          n.style.setProperty('padding', '0 10px', 'important');
+        }
+      }
+    }
+
+    /* 支持 ?p=list.html 直接打开某页 */
+    (function init() {
+      var q = new URLSearchParams(location.search).get('p');
+      var idx = 0;
+      if (q) {
+        for (var i = 0; i < PAGES.length; i++) {
+          if (PAGES[i].file.split('?')[0] === q.split('?')[0]) { idx = i; break; }
+        }
+      }
+      go(idx);
+    })();
+  </script>
+</body>
+</html>

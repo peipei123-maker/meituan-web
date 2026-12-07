@@ -124,8 +124,36 @@ app.get('/api/buning/shop/detail', async (req, res) => {
     `SELECT id, title, cover, price, rating, intro FROM buning_shop
      WHERE category_id = ? AND id <> ? ORDER BY sales DESC LIMIT 4`, [shop.category_id, id]);
 
-  ok(res, { shop, comments, related });
+  ok(res, { shop, comments, related, dishes: buildDishes(shop) });
 });
+
+
+// ===== 菜品数据（按商家分类生成，供详情页「点菜」使用）=====
+function buildDishes(shop) {
+  const menus = {
+    '火锅': ['招牌牛油锅底', '鲜毛肚', '鸭肠', '精品肥牛卷', '手打虾滑', '宽粉', '冰粉', '酸梅汤'],
+    '烧烤': ['羊肉串（10串）', '烤鸡翅', '烤茄子', '烤韭菜', '烤生蚝', '烤馒头片', '烤玉米', '冰镇啤酒'],
+    '美食': ['招牌套餐', '单人工作餐', '双人分享餐', '小吃拼盘', '招牌汤品', '时蔬小炒', '米饭', '例汤'],
+    '甜点饮品': ['珍珠奶茶', '杨枝甘露', '芋圆烧仙草', '芝士葡萄', '抹茶拿铁', '柠檬茶', '双拼冰淇淋', '提拉米苏'],
+    '电影演出': ['单人观影票', '情侣双人套票', '爆米花套餐', '可乐（大杯）', '3D 眼镜', '会员卡充值', '小食拼盘', '场次加购'],
+    '酒店民宿': ['大床房（1晚）', '双床房（1晚）', '家庭房（1晚）', '含双早套餐', '延迟退房', '停车券', '欢迎水果', '洗衣服务'],
+    '休闲娱乐': ['单人体验票', '双人套餐', '包间（2小时）', '饮品畅饮', '小食拼盘', '会员储值卡', '周末加价券', '生日布置'],
+    '丽人美发': ['洗剪吹', '总监剪发', '头皮护理', '染发（短发）', '烫发（中长发）', '造型设计', '洗护套装', '护理套餐'],
+  };
+  const tags = ['招牌', '月售高', '新品', '好评多', '一人食', '两人份', '限时', '必点'];
+  const list = menus[shop.categoryName] || menus['美食'];
+  const base = (shop.id * 7) % 13;
+  const catIdx = Math.max(0, Object.keys(menus).indexOf(shop.categoryName));
+  return list.map(function (name, i) {
+    return {
+      name: name,
+      price: (16 + ((base + i * 9) % 68)),
+      sales: 60 + ((shop.id * 37 + i * 53) % 900),
+      tag: tags[(i + shop.id) % tags.length],
+      img: './images/dish-' + (catIdx * 8 + i + 1) + '.jpg',
+    };
+  });
+}
 
 // 搜索（关键词 + 分页）
 app.get('/api/buning/shop/search', async (req, res) => {
@@ -416,3 +444,4 @@ app.listen(PORT, () => {
   console.log(' 后台管理            http://localhost:' + PORT + '/admin/index.html');
   console.log('=========================================');
 });
+
